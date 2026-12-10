@@ -73,6 +73,7 @@ dl{margin:0;font-size:13.5px}dt{font-weight:700;margin-top:8px}dt:first-child{ma
 .pick input{width:auto;margin:0 6px 0 0}.pick label:has(:checked){border-color:var(--g);background:var(--g2)}
 dialog textarea{width:100%;border:1px solid #bcc7c1;border-radius:7px;padding:8px 10px;font:inherit;min-height:74px}
 button.it{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left}button.it:hover{background:#f6faf8}
+.ev.pend,.it.pend{outline:1.5px dashed #8aa398;outline-offset:-2px;opacity:.75}.pd{font-style:normal;font-size:11.5px;font-weight:700;color:#9a6a00;margin-left:6px}
 .ev.dim{opacity:.18}.ev.hit{box-shadow:0 0 0 2px var(--todayLine)}
 .evs{z-index:1;padding-bottom:8px;pointer-events:none}.evs .ev{pointer-events:auto;width:calc(100% - 8px)}
 .low{display:grid;grid-template-columns:2fr 1fr;gap:16px}
@@ -137,7 +138,7 @@ dialog input{width:100%;border:1px solid #bcc7c1;border-radius:7px;padding:8px 1
    웹앱 주소가 바뀌면 아래 API 한 줄만 고침 */
 const API='https://script.google.com/macros/s/AKfycbzeUXT2jhEaSV76FAUTS4O4j0RSOoB6lkGtUZatvEOi242-sIsqPkIqtzoT_Q3N8c10/exec';
 const TODAY=new Date(Date.now()+9*36e5).toISOString().slice(0,10);   // 한국 날짜
-let EV=[],DAYS={},TABS=[];const MEM={};   // MEM[달] = 서버에서 받은 자료
+let EV=[],DAYS={},TABS=[],PEND=[];const MEM={};   // MEM[달] = 서버에서 받은 자료
 const VIEW='https://pssnue.github.io/daily/';
 let MODE='all',DL=[];
 const $=i=>document.getElementById(i),W='일월화수목금토',p=n=>String(n).padStart(2,'0');
@@ -150,7 +151,14 @@ function build(){EV=[];DAYS={};DL=[];
  const run={};Object.keys(DAYS).sort().forEach(k=>DAYS[k].items.forEach((i,n)=>{const key=[i.who,i.time,i.title,i.body,i.note].join('\u0001'),r=run[key],pr=TABS[TABS.indexOf(k)-1];
   if(r&&r.days[r.days.length-1]===pr){r.days.push(k);r.e=k;r.refs[k]={row:i.row,sig:i.sig}}
   else if(r&&r.e===k){DL.push({...mk(i,k),id:k+'#'+n})}
-  else{run[key]={...mk(i,k),id:k+'#'+n};DL.push(run[key])}}))}
+  else{run[key]={...mk(i,k),id:k+'#'+n};DL.push(run[key])}}));lay()}
+// 저장 중인 일정을 시트 내용 위에 겹쳐 보여 줌 (PEND: 아직 시트에서 다시 읽지 못한 저장)
+function lay(){PEND.forEach(({n,op:o,t:done})=>{const pend=done?2:1;
+ if(o.action!=='add'){if(o.kind==='m'){const i=EV.findIndex(e=>e.s===o.old.s&&e.raw===o.old.raw);if(i>=0)EV.splice(i,1)}else DL=DL.filter(v=>!Object.keys(v.refs).some(k=>o.refs[k]&&o.refs[k].row===v.refs[k].row&&o.refs[k].sig===v.refs[k].sig))}
+ if(o.action==='delete')return;const h=o.h;
+ if(o.kind==='m'){if(!EV.some(e=>e.s===o.s&&e.e===o.e&&e.t===o.t&&e.h===h))EV.push({id:'p'+n,s:o.s,e:o.e,h,t:o.t,raw:'',pend})}
+ else{const days=[];for(let k=o.s;k<=o.e&&days.length<120;k=add(k,1))if(TABS.includes(k))days.push(k);const left=days.filter(k=>!DL.some(v=>!v.pend&&v.days.includes(k)&&v.full===o.t&&v.w===o.w&&v.h===h));
+  if(left.length)DL.push({...mk({who:o.w,time:h,title:o.t,body:o.b,bullet:'',note:o.note||'',row:0,sig:''},left[0]),days:left,e:left[left.length-1],refs:{},id:'p'+n,pend})}})}
 function mk(i,k){return{d:1,s:k,e:k,days:[k],w:(i.who.match(/교사|학생|전체/)||['전체'])[0],who:i.who,h:i.time,t:i.title.replace(/^\[[^\]]*\]\s*/,'')||i.title,full:i.title,b:i.body,bullet:i.bullet,note:i.note,refs:{[k]:{row:i.row,sig:i.sig}}}}
 function clean(s){return s.replace(/^[•\uE000-\uF8FF]\s*/gm,'· ').replace(/\n[ \u3000]{2,}(?!·)/g,' ').replace(/^\s+/gm,'')}
 // 월중 행사에 이미 있는 내용이면 달력에는 한 번만
@@ -171,7 +179,7 @@ function dropTime(a,h){const m=String(h||'').match(/^(\d{1,2}:\d{2})/);if(!m||!a
 const WO={교사:1,학생:2,전체:3},tk=h=>{const m=String(h||'').match(/(\d{1,2}):(\d{2})/);return m?m[1]*60+ +m[2]:1e5};
 // 달력 순서: 월중 행사(휴일 → 시간순 → 종일) 다음에 일일계획(교사 → 학생 → 전체, 시간순, 종일은 맨 뒤)
 const ord=(x,y)=>(x.d||0)-(y.d||0)||(x.d?WO[x.w]-WO[y.w]:(kind(y.t)===4)-(kind(x.t)===4))||tk(x.h)-tk(y.h);
-function evb(e,x){if(e.d)return `<button class="ev dy" data-id="${e.id}" style="${x||''}" title="일일계획 · 눌러서 고치기"><i class="w${({교사:1,학생:2,전체:3})[e.w]}">${e.w}</i>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}</button>`;return `<button class="ev k${kind(e.t)}" data-id="${e.id}" style="${x||''}" title="${e.ro?'비고 칸의 내용 (시트에서 고침)':'눌러서 고치기'}"${e.ro?' disabled':''}>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}</button>`}
+function evb(e,x){if(e.d)return `<button class="ev dy${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="일일계획 · 눌러서 고치기"><i class="w${({교사:1,학생:2,전체:3})[e.w]}">${e.w}</i>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`;return `<button class="ev k${kind(e.t)}${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="${e.ro?'비고 칸의 내용 (시트에서 고침)':'눌러서 고치기'}"${e.ro?' disabled':''}>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`}
 function cal(){
  $('mt').textContent=ym.slice(0,4)+'년 '+(+ym.slice(5))+'월';
  const f=ym+'-01',A=shown();let a=add(f,-D(f).getDay()),h='';
@@ -191,7 +199,7 @@ function day(){
  $('go').hidden=!x;$('go').href=VIEW+'?d='+sel;
  {const r=x&&x.rollSum?`<span>재적 <b>${x.rollSum}</b> <small>(${x.roll.join('·')})</small></span>${x.backSum?`<span>귀국 <b>${x.backSum}</b></span>`:''}${x.all?`<span>총 <b>${x.all}</b></span>`:''}`:'',k=x&&x.care&&x.care.length?`<span>돌봄 <b>${x.care.join('·')}</b></span>`:'',w=x&&x.warn?`<span class="wn">${esc(x.warn)}</span>`:'',e=$('strip');e.innerHTML=w+(r||k?`<span style="font-weight:700">${lab}</span>`:'')+r+k;e.hidden=!(w||r||k)}
  const it=DL.filter(v=>v.days.includes(sel)).sort((a,b)=>o[a.w]-o[b.w]||tk(a.h)-tk(b.h));
- $('items').innerHTML=it.length?it.map(i=>`<button class="it" data-id="${i.id}" title="눌러서 고치기"><span class="wh w${o[i.w]}">${i.w}</span><span class="tm">${esc(i.h)}</span><span><span class="ti">${esc(i.t)}</span><br><span class="de">${dropTime(lines(i.b),i.h).map(l=>(NEWIT.test(l)?'':'· ')+hl(l)).concat(i.note?['<b>'+hl(i.note)+'</b>']:[]).join('\n')}</span></span></button>`).join(''):'<p class="mt">'+(x||!MEM[sel.slice(0,7)]?(x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'이 날은 등록된 안내가 없습니다.':'불러오는 중…'):'아직 날짜 탭이 없는 날입니다.')+'</p>';
+ $('items').innerHTML=it.length?it.map(i=>`<button class="it${i.pend===1?' pend':''}" data-id="${i.id}" title="눌러서 고치기"><span class="wh w${o[i.w]}">${i.w}</span><span class="tm">${esc(i.h)}</span><span><span class="ti">${esc(i.t)}</span>${i.pend===1?'<em class="pd">저장 중</em>':''}<br><span class="de">${dropTime(lines(i.b),i.h).map(l=>(NEWIT.test(l)?'':'· ')+hl(l)).concat(i.note?['<b>'+hl(i.note)+'</b>']:[]).join('\n')}</span></span></button>`).join(''):'<p class="mt">'+(x||!MEM[sel.slice(0,7)]?(x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'이 날은 등록된 안내가 없습니다.':'불러오는 중…'):'아직 날짜 탭이 없는 날입니다.')+'</p>';
  $('trip').innerHTML=x&&x.trip.length?x.trip.map(t=>'<p class="mt">'+esc(t)+'</p>').join(''):'<p class="mt">등록된 출장이 없습니다.</p>';
  const vl=x?[['녹색',x.green],['준비물실',x.prep],['책누리',x.book&&fmt2(x.book)],[x.label,x.ijak&&fmt2(x.ijak)],['이작전',x.ijak2&&fmt2(x.ijak2)]].filter(v=>v[1]&&v[1].replace(/[\/\s]/g,'')):[];function fmt2(t){if(!/\//.test(t))return t;const a=t.split(/\s*[\/\n]\s*/).map(v=>v.trim()).filter(Boolean),q=[];for(let k=0;k<a.length;k++)q.push(/^\d/.test(a[k])&&a[k+1]&&!/^\d/.test(a[k+1])?a[k]+' '+a[++k]:a[k]);return q.join('\n')}
  $('vol').innerHTML=vl.length?vl.map(v=>`<dt>${esc(v[0])}</dt><dd>${esc(v[1])}</dd>`).join(''):'<dd>등록된 명단이 없습니다.</dd>';
@@ -203,7 +211,7 @@ let seq=0,busy=0;
 // 빠르게 보여 주기: ① 이 컴퓨터에 남은 지난 내용 → ② 서버에 보관된 직전 내용(soft) → ③ 지금 시트 내용(load). T[달]=읽은 때, SEEN[달]=③까지 받음
 const T={},SEEN={};
 async function call(f,x){const o={credentials:'omit',redirect:'follow',cache:'no-store'};
- const r=await fetch(f==='save'?API:API+'?api='+f+'&ym='+x,f==='save'?{...o,method:'POST',body:JSON.stringify(x)}:o);
+ const r=await fetch(f==='save'?API:API+'?api='+f+'&ym='+x,f==='save'?{...o,method:'POST',keepalive:true,body:JSON.stringify(x)}:o);
  if(!r.ok)throw new Error('서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.');
  const j=await r.json();if(j&&j.error)throw new Error(j.error.replace(/^(Exception|Error):\s*/,''));return j}
 function keep(m,v){try{v?localStorage.setItem('sch:'+m,JSON.stringify(v)):localStorage.removeItem('sch:'+m)}catch(x){}}
@@ -211,7 +219,7 @@ function recall(){try{Object.keys(localStorage).filter(k=>k.startsWith('sch:')).
 function msg(t){$('ts').textContent=t;$('ts').hidden=false;clearTimeout(msg.h);msg.h=setTimeout(()=>$('ts').hidden=true,4000)}
 function stat(t){$('st').textContent=t}
 // 더 새 내용일 때만 바꿈. 화면에 달라진 것이 있으면 true
-function put(r){const t=r.t||Date.now();if(T[r.ym]>t)return false;T[r.ym]=t;keep(r.ym,{...r,t});delete r.t;if(JSON.stringify(MEM[r.ym])===JSON.stringify(r))return false;MEM[r.ym]=r;build();return true}
+function put(r){const t=r.t||Date.now();if(T[r.ym]>t)return false;T[r.ym]=t;keep(r.ym,{...r,t});delete r.t;const n0=PEND.length;PEND=PEND.filter(q=>{if(q.t&&t>q.t)q.wait=q.wait.filter(m=>m!==r.ym);return !q.t||q.wait.length});if(n0===PEND.length&&JSON.stringify(MEM[r.ym])===JSON.stringify(r))return false;MEM[r.ym]=r;build();return true}
 function draw(){cal();day()}
 async function show(){draw();const m=ym,my=++seq;
  if(!SEEN[m]){stat(MEM[m]?'지난번 내용을 먼저 보여 드립니다 · 새로 맞추는 중…':'불러오는 중…');
@@ -221,26 +229,41 @@ async function show(){draw();const m=ym,my=++seq;
   for(const q of [nextYm(m,1),nextYm(m,-1)])if(!SEEN[q]&&my===seq){try{const z=await call('load',q);if(busy||my!==seq)return;SEEN[q]=1;if(put(z))draw()}catch(x){}}
  }catch(x){if(m===ym&&my===seq)stat((MEM[m]?'지난번 내용입니다 · ':'')+'새로 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.')}}
 function ok_(r){const d=new Date();stat((r.month?'':'이 달은 '+r.title+' 시트의 월중 행사에 없는 달입니다 · ')+'시트와 맞춘 시각 '+p(d.getHours())+':'+p(d.getMinutes()))}
-setInterval(()=>{if(!document.hidden&&!$('dlg').open&&!busy)show()},60000);
+setInterval(()=>{if(!document.hidden&&!$('dlg').open&&!busy)show()},20000);
+let fo=0;window.addEventListener('focus',()=>{if(Date.now()-fo>5000&&!$('dlg').open){fo=Date.now();show()}});
+window.addEventListener('beforeunload',e=>{if(PEND.some(q=>!q.t)){e.preventDefault();e.returnValue=''}});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!$('dlg').open&&!busy)show()});
 const rv=n=>(document.querySelector(`[name=${n}]:checked`)||{}).value,rs=(n,v)=>{document.querySelector(`[name=${n}][value=${v}]`).checked=true};
-function kd(){const d=rv('kd')==='d';$('dx').hidden=!d;$('sn').textContent=d?'시트의 그날 날짜 탭 ‘주요 안내 사항’에 저장됩니다.':'시트의 ‘월중 행사 계획’ 탭에 저장됩니다.'}
-function edit(e,d){cur=e;const x=!!(e&&e.d);$('dt').textContent=e?(x?'일일계획 고치기':'월중 행사 고치기'):(+d.slice(5,7))+'월 '+(+d.slice(8))+'일('+W[D(d).getDay()]+') 일정 넣기';rs('kd',x||(!e&&MODE==='d')?'d':'m');$('pk').hidden=!!e;rs('wh',x?e.w:'전체');$('fb').value=x?e.b:'';$('ft').value=e?(x?e.full:e.t):'';$('fs').value=e?e.s:d;$('fe').value=e&&e.e!==e.s?e.e:'';$('fh').value=e?e.h:'';$('fn').value=store();$('er').textContent='';$('fe').setCustomValidity('');$('del').style.display=e?'':'none';kd();$('dlg').showModal();$('ft').focus()}
+function kd(){const d=rv('kd')==='d';$('dx').hidden=!d;$('sn').textContent=d?'시트의 그날 날짜 탭 ‘주요 안내 사항’에 저장됩니다.':'시트의 ‘월중 행사 계획’ 탭에 저장됩니다.';chk()}
+// 시트에 넣을 수 없는 날짜면 바로 알려 줌
+function year(){const m=Object.keys(MEM)[0];return m?+(String(MEM[m].title).match(/20\d{2}/)||[0])[0]:0}
+function bad(kindD,s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return '';const Y=year(),k=(+s.slice(0,4))+'년 '+(+s.slice(5,7))+'월';
+ if(!kindD)return Y&&(s<Y+'-03'||s>=(Y+1)+'-03')?k+'은 '+(+s.slice(0,4)-(s.slice(5,7)<'03'?1:0))+'학년도입니다. 이 시트는 '+Y+'학년도용이라 '+Y+'년 3월~'+(Y+1)+'년 2월 날짜만 넣을 수 있습니다.':'';
+ return TABS.length&&!TABS.includes(s)&&!($('fe').value>s)?(+s.slice(5,7))+'월 '+(+s.slice(8))+'일은 날짜 탭이 아직 없습니다. 월중 행사로 넣거나, 시트에서 날짜 탭을 먼저 만들어 주세요.':''}
+function chk(){const b=bad(rv('kd')==='d',$('fs').value);$('er').textContent=b;$('sv').disabled=!!b;$('sv').style.opacity=b?.45:'';return b}
+function edit(e,d){if(e&&e.pend){msg('아직 저장 중입니다. 잠시 뒤 다시 눌러 주세요.');return}cur=e;const x=!!(e&&e.d);$('dt').textContent=e?(x?'일일계획 고치기':'월중 행사 고치기'):(+d.slice(5,7))+'월 '+(+d.slice(8))+'일('+W[D(d).getDay()]+') 일정 넣기';rs('kd',x||(!e&&(MODE==='d'||(bad(false,d)&&!bad(true,d))))?'d':'m');$('pk').hidden=!!e;rs('wh',x?e.w:'전체');$('fb').value=x?e.b:'';$('ft').value=e?(x?e.full:e.t):'';$('fs').value=e?e.s:d;$('fe').value=e&&e.e!==e.s?e.e:'';$('fh').value=e?e.h:'';$('fn').value=store();$('er').textContent='';$('fe').setCustomValidity('');$('del').style.display=e?'':'none';kd();$('dlg').showModal();$('ft').focus()}
 function find(){const q=$('q').value.trim();document.querySelectorAll('.ev').forEach(b=>{const m=b.textContent.includes(q);b.classList.toggle('dim',!!q&&!m);b.classList.toggle('hit',!!q&&m)})}
 $('grid').onclick=e=>{const b=e.target.closest('.ev');if(b)return edit(EV.concat(DL).find(x=>x.id==b.dataset.id));const n=e.target.closest('.num'),c=e.target.closest('.cell');if(n){sel=n.dataset.n;cal();day()}else if(c){sel=c.dataset.d;cal();day();edit(null,sel)}};
 $('items').onclick=e=>{const b=e.target.closest('.it');if(b)edit(DL.find(x=>x.id===b.dataset.id))};
-$('pk').onchange=kd;$('dlg').onmousedown=e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()}};
+$('pk').onchange=kd;$('fs').onchange=$('fs').oninput=chk;$('dlg').onmousedown=e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));cal()};
 $('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);$('td').onclick=()=>{ym=TODAY.slice(0,7);sel=TODAY;show()};$('ad').onclick=()=>edit(null,sel);$('q').oninput=find;
 function store(v){try{if(v===undefined)return localStorage.getItem('sched_name')||'';localStorage.setItem('sched_name',v)}catch(x){return ''}}
-async function send(op,done){busy=1;seq++;$('dlg').classList.add('busy');$('er').textContent='';$('sv').textContent='저장 중…';store($('fn').value.trim());op.name=$('fn').value.trim();op.ym=ym;
- try{const r=await call('save',op);Object.keys(MEM).forEach(k=>{if(k!==r.ym){delete MEM[k];delete T[k];delete SEEN[k];keep(k)}});SEEN[r.ym]=1;put(r);$('dlg').close();msg(done);ok_(r);busy=0;show()}
- catch(x){const t=String(x&&x.message||x).replace(/^(Exception|Error):\s*/,'');busy=0;if(/그사이/.test(t)){$('dlg').close();msg(t);show()}else $('er').textContent=t}
- finally{busy=0;$('dlg').classList.remove('busy');$('sv').textContent='저장'}}
-function base(a){const d=cur?!!cur.d:rv('kd')==='d';return d?{kind:'d',action:a,refs:cur?cur.refs:{},bullet:cur?cur.bullet:'',ow:cur?cur.who:''}:{kind:'m',action:a,old:cur?{s:cur.s,raw:cur.raw}:null}}
-$('sv').onclick=()=>{if(busy)return;const t=$('ft').value.trim(),s=$('fs').value,e=$('fe').value;if(!t){$('er').textContent='일정 내용을 적어 주세요.';$('ft').focus();return}if(!s){$('er').textContent='날짜를 골라 주세요.';$('fs').focus();return}if(e&&e<s){$('fe').setCustomValidity('끝나는 날이 시작하는 날보다 빠릅니다.');$('fe').reportValidity();return}
- ym=s.slice(0,7);sel=s;send({...base(cur?'edit':'add'),t,s,e:e||s,h:$('fh').value.trim(),w:rv('wh'),b:$('fb').value},'시트에 저장했습니다.')};
-$('fe').oninput=()=>$('fe').setCustomValidity('');
+// 저장: 창을 바로 닫고 달력에 '저장 중'으로 먼저 보여 준 뒤, 시트에는 뒤이어 차례로 씀. 실패하면 적은 내용 그대로 창을 다시 엶
+let Q=Promise.resolve(),pn=0;
+function send(op,done){store($('fn').value.trim());op.name=$('fn').value.trim();op.ym=ym;op.v=5;
+ const q={n:++pn,op,cur,f:{kd:rv('kd'),wh:rv('wh'),v:['ft','fs','fe','fh','fb','fn'].map(k=>[k,$(k).value])}},ms=new Set([op.s,op.kind==='d'?op.e:'',op.old&&op.old.s,...Object.keys(op.refs||{})].filter(Boolean).map(d=>d.slice(0,7)));
+ q.wait=[...ms];PEND.push(q);$('dlg').close();build();draw();msg(op.action==='delete'?'지우는 중입니다…':'저장하는 중입니다…');
+ Q=Q.then(()=>call('save',op)).then(r=>{q.t=r.t;build();draw();msg(done);return Promise.all(q.wait.map(m=>call('load',m).then(z=>{SEEN[m]=1;if(put(z)){draw();if(m===ym)ok_(z)}}).catch(()=>{delete SEEN[m]})))},x=>{
+  PEND=PEND.filter(v=>v!==q);build();draw();const t=String(x&&x.message||x).replace(/^(Exception|Error):\s*/,''),net=/fetch|network|load failed/i.test(t)?'인터넷 연결이 끊겨 저장됐는지 확인하지 못했습니다. 달력을 확인한 뒤 다시 저장해 주세요.':t;
+  if(/그사이/.test(t)||op.action==='delete'||$('dlg').open)msg((op.t?'‘'+op.t+'’ 저장 안 됨: ':'')+net);else{edit(q.cur,q.f.v[1][1]);rs('kd',q.f.kd);rs('wh',q.f.wh);q.f.v.forEach(([k,v])=>$(k).value=v);kd();$('er').textContent='저장하지 못했습니다. '+net}
+  show()})}
+function base(a){const d=cur?!!cur.d:rv('kd')==='d';return d?{kind:'d',action:a,refs:cur?cur.refs:{},bullet:cur?cur.bullet:'',ow:cur?cur.who:'',note:cur?cur.note:''}:{kind:'m',action:a,old:cur?{s:cur.s,raw:cur.raw}:null}}
+$('sv').onclick=()=>{const t=$('ft').value.replace(/\s*\n\s*/g,' ').trim(),s=$('fs').value,e=$('fe').value,h=$('fh').value.replace(/\s+/g,'').replace(/(^|~)(\d):/g,'$10$2:');if(!t){$('er').textContent='일정 내용을 적어 주세요.';$('ft').focus();return}if(!s){$('er').textContent='날짜를 골라 주세요.';$('fs').focus();return}if(e&&e<s){$('fe').setCustomValidity('끝나는 날이 시작하는 날보다 빠릅니다.');$('fe').reportValidity();return}
+ if(h&&!/^\d{1,2}:\d{2}(~(\d{1,2}:\d{2})?)?$/.test(h)){$('er').textContent='시간은 15:00 또는 15:00~16:30처럼 적어 주세요. 종일이면 비워 두세요.';$('fh').focus();return}
+ if(chk())return;
+ ym=s.slice(0,7);sel=s;send({...base(cur?'edit':'add'),t,s,e:e||s,h,w:rv('wh'),b:$('fb').value},'시트에 저장했습니다.')};
+$('fe').oninput=()=>{$('fe').setCustomValidity('');chk()};
 $('del').onclick=()=>{const b=$('del');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제';setTimeout(()=>{delete b.dataset.sure;b.textContent='삭제'},3000);return}delete b.dataset.sure;b.textContent='삭제';send(base('delete'),'삭제했습니다.')};
 $('dlg').querySelector('form').onsubmit=e=>e.preventDefault();$('cx').onclick=()=>$('dlg').close();
 recall();show();
