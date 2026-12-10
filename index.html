@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>서울교대부설초 학교 일정</title>
+<!-- 카카오톡 미리보기 제목·설명 -->
+<meta property="og:title" content="서울교대부설초 학교 일정">
+<meta property="og:description" content="월중 행사와 일일계획을 한 달력에서 보고 입력">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#1d5c4a">
+<style>
+  html,body{margin:0;height:100%;background:#f1f4f2;overflow:hidden}
+  #wait{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;
+    font-family:"Malgun Gothic","Apple SD Gothic Neo",sans-serif;color:#5d6963;font-size:15px}
+  #wait .dot{width:34px;height:34px;border-radius:50%;border:3px solid #cfd8d3;border-top-color:#1d5c4a;animation:spin .9s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  #app{position:fixed;inset:0;width:100%;height:100%;border:0;opacity:0;transition:opacity .25s}
+  #app.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="wait"><div class="dot"></div><div>서울교대부설초 학교 일정</div></div>
+<iframe id="app" title="서울교대부설초 학교 일정" allow="clipboard-write"></iframe>
+<script>
+// 실제 웹앱 주소(앱스스크립트 '2027 학교 일정 홈페이지'), 바뀌면 이 한 줄만 고침
+var APP = 'https://script.google.com/macros/s/AKfycbzeUXT2jhEaSV76FAUTS4O4j0RSOoB6lkGtUZatvEOi242-sIsqPkIqtzoT_Q3N8c10/exec';
+var f = document.getElementById('app');
+f.onload = function () { f.className = 'on'; };
+f.src = APP + location.search;
+</script>
+</body>
+</html>
