@@ -194,7 +194,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 <label><input type="radio" name="fmode" value="give"><span>다른 반에게 넘기기<small>협의한 반이 이 시간에 대신 사용</small></span></label>
 <label><input type="radio" name="fmode" value="swap"><span>다른 고정 수업과 서로 바꾸기<small>그날만 두 반의 시간을 맞바꿈</small></span></label></div>
 <div id="fgive" hidden><label for="fw">넘겨받는 반·용도</label><input id="fw" placeholder="예: 5-1 체육"></div>
-<div id="fswap" hidden><label for="fo">바꿀 상대 (같은 날 고정 수업)</label><select id="fo"></select></div>
+<div id="fswap" hidden><label for="fo">바꿀 상대 (같은 날 같은 교실 고정 수업)</label><select id="fo"></select></div>
 <div class="two"><div><label for="fwith">협의한 선생님 (꼭 적기)</label><input id="fwith" placeholder="예: 4-3 담임 김○○"></div><div><label for="fn2">입력하는 사람</label><input id="fn2" placeholder="이름, 입력기록에 남음"></div></div>
 <p class="note" id="fer" role="alert" style="color:#9c2b22;font-weight:600"></p>
 <div class="bt"><button type="button" class="dl" id="fback" hidden>원래대로 되돌리기</button><button type="button" id="fcx" class="ok" style="background:#fff;color:inherit;border-color:var(--line)">닫기</button><button type="button" class="ok" style="margin-left:0" id="fsv">바꾸기</button></div></form></dialog>
@@ -527,8 +527,8 @@ function fmode(){const m=rv('fmode');$('fgive').hidden=m!=='give';$('fswap').hid
 function fopen(a){if(!BK)return;FA=a;$('ft2').textContent=a.room+' · '+a.cls+' 고정 수업';$('fsub').textContent=fdl(a)+' — 이 날만 바꾸고, 다음 주부터는 원래대로입니다.';
  $('ff').hidden=false;document.querySelector('.fm').hidden=false;$('fback').hidden=true;$('fsv').hidden=false;['fwith','fn2'].forEach(k=>$(k).closest('.two').hidden=false);
  rs('fmode','empty');$('fw').value='';$('fwith').value='';$('fn2').value=store();
- const O=fixed(rday).filter(x=>!(x.room===a.room&&x.s===a.s&&x.cls===a.cls)).sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:x.room<y.room?-1:1);
- $('fo').innerHTML=O.length?O.map((x,i)=>`<option value="${i}">${esc(x.s+'~'+x.e+' '+x.room+' · '+x.cls)}</option>`).join(''):'<option value="">그날 다른 고정 수업이 없습니다</option>';$('fo')._o=O;
+ const O=fixed(rday).filter(x=>x.room===a.room&&!(x.s===a.s&&x.cls===a.cls)).sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:0);
+ $('fo').innerHTML=O.length?O.map((x,i)=>`<option value="${i}">${esc(x.s+'~'+x.e+' · '+x.cls)}</option>`).join(''):'<option value="">그날 '+esc(a.room)+'에 다른 고정 수업이 없습니다</option>';$('fo')._o=O;
  fmode();$('fdlg').showModal()}
 function fview(g){const X=(BK.ex||[]).filter(x=>x.g===g);if(!X.length)return;const B=BK.items.filter(v=>v.g===g);FA=null;
  $('ft2').textContent='이 날만 바꾼 고정 수업';$('fsub').innerHTML=X.map(x=>esc(fdl(x)+' '+x.room+' · '+x.cls)).join('<br>')+(B.length?'<br>→ '+B.map(v=>esc(v.rooms.join(', ')+' '+v.s+'~'+v.e+' '+v.who)).join('<br>→ '):'<br>→ 비움')+'<br>협의: '+esc(X[0].with)+' · 입력: '+esc(X[0].by);
