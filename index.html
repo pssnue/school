@@ -10,6 +10,7 @@
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#1d5c4a">
 <link rel="preconnect" href="https://script.google.com" crossorigin>
+<link rel="preconnect" href="https://open.neis.go.kr" crossorigin>
 <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 <title>서울교대부설초 학교 일정</title>
 <style>
@@ -25,6 +26,7 @@ header h1{font-size:20px;margin:0;font-weight:700}
 header .pv{font-size:13px;opacity:.85}
 header input{margin-left:auto;width:280px;border:0;border-radius:8px;padding:8px 12px;color:var(--ink)}
 .wrap{display:grid;grid-template-columns:250px 1fr;gap:16px;padding:16px 24px 32px}
+.ml{list-style:none;margin:0;padding:0;font-size:14px}.ml li{padding:2px 0}.ml small{color:var(--sub);font-size:11.5px;margin-left:4px}.mk{color:var(--sub);font-size:12.5px;margin:6px 0 0}
 .card{background:#fff;border:1px solid var(--line);border-radius:10px;padding:14px 16px}
 .side{display:flex;flex-direction:column;gap:12px}
 .side h2,.low h2{font-size:15px;margin:0 0 8px;color:var(--g)}
@@ -110,6 +112,7 @@ dialog input{width:100%;border:1px solid #bcc7c1;border-radius:7px;padding:8px 1
     <a href="https://docs.google.com/spreadsheets/d/1P5qqeyTZkwr9ToG20st4duhF24v3YjkC8GOfq6_U1Xk/edit" target="_blank" rel="noopener">일일업무계획 시트<small>원본, 직접 입력할 때</small></a>
     <a href="https://pssnue.github.io/daily/" target="_blank" rel="noopener">일일계획 화면<small>집에서 볼 때</small></a>
   </nav>
+  <div class="card"><h2 id="mh">급식</h2><div id="meal"></div></div>
   <div class="card"><h2 id="vh">봉사·이작전</h2><dl id="vol"></dl></div>
 </aside>
 <main class="main">
@@ -202,7 +205,7 @@ function day(){
  $('items').innerHTML=it.length?it.map(i=>`<button class="it${i.pend===1?' pend':''}" data-id="${i.id}" title="눌러서 고치기"><span class="wh w${o[i.w]}">${i.w}</span><span class="tm">${esc(i.h)}</span><span><span class="ti">${esc(i.t)}</span>${i.pend===1?'<em class="pd">저장 중</em>':''}<br><span class="de">${dropTime(lines(i.b),i.h).map(l=>(NEWIT.test(l)?'':'· ')+hl(l)).concat(i.note?['<b>'+hl(i.note)+'</b>']:[]).join('\n')}</span></span></button>`).join(''):'<p class="mt">'+(x||!MEM[sel.slice(0,7)]?(x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'이 날은 등록된 안내가 없습니다.':'불러오는 중…'):'아직 날짜 탭이 없는 날입니다.')+'</p>';
  $('trip').innerHTML=x&&x.trip.length?x.trip.map(t=>'<p class="mt">'+esc(t)+'</p>').join(''):'<p class="mt">등록된 출장이 없습니다.</p>';
  const vl=x?[['녹색',x.green],['준비물실',x.prep],['책누리',x.book&&fmt2(x.book)],[x.label,x.ijak&&fmt2(x.ijak)],['이작전',x.ijak2&&fmt2(x.ijak2)]].filter(v=>v[1]&&v[1].replace(/[\/\s]/g,'')):[];function fmt2(t){if(!/\//.test(t))return t;const a=t.split(/\s*[\/\n]\s*/).map(v=>v.trim()).filter(Boolean),q=[];for(let k=0;k<a.length;k++)q.push(/^\d/.test(a[k])&&a[k+1]&&!/^\d/.test(a[k+1])?a[k]+' '+a[++k]:a[k]);return q.join('\n')}
- $('vol').innerHTML=vl.length?vl.map(v=>`<dt>${esc(v[0])}</dt><dd>${esc(v[1])}</dd>`).join(''):'<dd>등록된 명단이 없습니다.</dd>';
+ meal1();$('vol').innerHTML=vl.length?vl.map(v=>`<dt>${esc(v[0])}</dt><dd>${esc(v[1])}</dd>`).join(''):'<dd>등록된 명단이 없습니다.</dd>';
  const up=EV.filter(e=>e.s>sel).sort((a,b)=>a.s<b.s?-1:1),ks=[...new Set(up.map(e=>e.s))].slice(0,4);
  $('next').innerHTML=ks.length?ks.map(k=>`<div class="nt"><b>${+k.slice(5,7)}.${+k.slice(8)}.(${W[D(k).getDay()]})</b><span>${up.filter(e=>e.s===k).map(e=>(e.h?'<mark>'+esc(e.h)+'</mark> ':'')+hl(e.t)).join('\n')}</span></div>`).join(''):'<p class="mt">다가오는 일정이 없습니다.</p>'}
 function nextYm(m,n){const d=D(m+'-01');d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)}
@@ -221,7 +224,7 @@ function stat(t){$('st').textContent=t}
 // 더 새 내용일 때만 바꿈. 화면에 달라진 것이 있으면 true
 function put(r){const t=r.t||Date.now();if(T[r.ym]>t)return false;T[r.ym]=t;keep(r.ym,{...r,t});delete r.t;const n0=PEND.length;PEND=PEND.filter(q=>{if(q.t&&t>q.t)q.wait=q.wait.filter(m=>m!==r.ym);return !q.t||q.wait.length});if(n0===PEND.length&&JSON.stringify(MEM[r.ym])===JSON.stringify(r))return false;MEM[r.ym]=r;build();return true}
 function draw(){cal();day()}
-async function show(){draw();const m=ym,my=++seq;
+async function show(){draw();meal(ym);const m=ym,my=++seq;
  if(!SEEN[m]){stat(MEM[m]?'지난번 내용을 먼저 보여 드립니다 · 새로 맞추는 중…':'불러오는 중…');
   call('soft',m).then(r=>{if(r&&!SEEN[m]&&!busy&&put(r)&&m===ym){if(my===seq)stat('직전 내용을 먼저 보여 드립니다 · 새로 맞추는 중…');draw()}}).catch(()=>{})}
  try{const r=await call('load',m);if(busy)return;SEEN[m]=1;if(put(r)&&m===ym)draw();
@@ -266,5 +269,24 @@ $('sv').onclick=()=>{const t=$('ft').value.replace(/\s*\n\s*/g,' ').trim(),s=$('
 $('fe').oninput=()=>{$('fe').setCustomValidity('');chk()};
 $('del').onclick=()=>{const b=$('del');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제';setTimeout(()=>{delete b.dataset.sure;b.textContent='삭제'},3000);return}delete b.dataset.sure;b.textContent='삭제';send(base('delete'),'삭제했습니다.')};
 $('dlg').querySelector('form').onsubmit=e=>e.preventDefault();$('cx').onclick=()=>$('dlg').close();
+/* ── 급식: 나이스 교육정보 개방 포털에서 바로 받음 (시트·앱스스크립트와 상관없음, 받은 달은 이 PC에 6시간 보관) ── */
+const NEIS='https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=B10&SD_SCHUL_CODE=7091367';
+const MEAL={};
+async function meal(m){const k='meal2:'+m;if(MEAL[m]&&Date.now()-MEAL[m].t<216e5)return;
+ try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&Date.now()-o.t<216e5){MEAL[m]=o;meal1();return}}catch(x){}
+ // 인증키 없이 쓰면 한 번에 5건만 주므로 주 단위로 나눠 동시에 받음 (한 주에 5건이 넘으면 그 주는 하루씩)
+ const f8=x=>x.replace(/-/g,''),get=async(a,b)=>{const j=await (await fetch(NEIS+'&MLSV_FROM_YMD='+f8(a)+'&MLSV_TO_YMD='+f8(b),{credentials:'omit'})).json(),x=j.mealServiceDietInfo;
+  if(x){const r=x[1].row;if(x[0].head[0].list_total_count>r.length&&a<b){const o=[];for(let k=a;k<=b;k=add(k,1))o.push(get(k,k));return (await Promise.all(o)).flat()}return r}
+  if(j.RESULT&&j.RESULT.CODE==='INFO-200')return [];throw new Error('급식')};
+ try{const end=add(nextYm(m,1)+'-01',-1),wk=[];for(let a=m+'-01';a<=end;){let b=add(a,6-D(a).getDay());if(b>end)b=end;wk.push(get(a,b));a=add(b,1)}
+  const rows=(await Promise.all(wk)).flat();
+  const d={};rows.forEach(r=>{const day=r.MLSV_YMD.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3');(d[day]=d[day]||[]).push({n:r.MMEAL_SC_NM,m:String(r.DDISH_NM).split(/<br\s*\/?>/i).map(v=>v.trim()).filter(Boolean),k:r.CAL_INFO||''})});
+  MEAL[m]={t:Date.now(),d};try{localStorage.setItem(k,JSON.stringify(MEAL[m]))}catch(x){}
+ }catch(x){if(!MEAL[m])MEAL[m]={t:Date.now()-216e5+3e5,d:null}}
+ meal1()}
+function meal1(){const D2=D(sel),lab=(D2.getMonth()+1)+'월 '+D2.getDate()+'일('+W[D2.getDay()]+')',M=MEAL[sel.slice(0,7)];$('mh').textContent=lab+' 급식';
+ if(!M){$('meal').innerHTML='<p class="mt">불러오는 중…</p>';return}
+ if(!M.d){$('meal').innerHTML='<p class="mt">급식 정보를 불러오지 못했습니다.</p>';return}
+ const x=M.d[sel];$('meal').innerHTML=x?x.map(v=>(x.length>1?'<b>'+esc(v.n)+'</b>':'')+'<ul class="ml">'+v.m.map(t=>{const a=t.match(/\s*\(([\d.]+)\)\s*$/);return '<li>'+esc(a?t.slice(0,a.index):t)+(a?'<small title="알레르기 유발 식품 번호">'+esc(a[1].replace(/\.$/,''))+'</small>':'')+'</li>'}).join('')+'</ul>'+(v.k?'<p class="mk">'+esc(v.k)+'</p>':'')).join(''):'<p class="mt">급식이 없는 날입니다.</p>'}
 recall();show();
 </script></body></html>
