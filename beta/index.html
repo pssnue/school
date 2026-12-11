@@ -149,6 +149,8 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .mcol{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mper{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;font-size:13.5px}.mper label{display:flex;gap:6px;align-items:center;font-weight:600!important;margin:0!important;white-space:nowrap}.mper input{flex:1;min-width:0}.mper input{padding:5px 8px!important}
 .mpv{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;font-size:13px;margin-top:6px}.mpv table{width:100%;border-collapse:collapse}.mpv td{padding:4px 8px;border-top:1px solid var(--line);vertical-align:top}.mpv tr:first-child td{border-top:0}
 .mpv .ok{color:#1f7a45;font-weight:700}.mpv .no{color:#9c2b22}.mpv .sk{color:#8a948e}.msum{font-weight:700;margin:8px 0 0;font-size:14px}
+#undo{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2521;color:#fff;padding:9px 10px 9px 20px;border-radius:9px;z-index:10;display:flex;gap:14px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}#undo[hidden]{display:none}
+#undo button{background:#fff;color:#1c2521;border:0;border-radius:7px;padding:6px 12px;font-weight:700;cursor:pointer}#undo i{font-style:normal;opacity:.7;font-size:13px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -181,9 +183,10 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 </main></div>
 <div class="toast" id="ts" role="status" hidden></div>
 <dialog id="adlg"><form method="dialog"><div class="dh"><img alt="" id="alogo"><h3 id="at"></h3></div><ul class="ad" id="ab"></ul><div class="bt"><button class="ok">닫기</button></div></form></dialog>
+<div id="undo" role="status" hidden><span id="unt"></span><button type="button" id="unb">되돌리기</button><i id="unc"></i></div>
 <dialog id="mdlg"><form method="dialog" id="mf"><div class="dh"><img alt="" id="mlogo"><h3>여러 날 한꺼번에 예약</h3></div>
-<div class="mcol"><div><label for="md">날짜 (시트에서 복사해 붙여 넣기)</label><textarea id="md" placeholder="예) 3/24&#10;3/31&#10;4.28.&#10;2026. 12. 14(월)&#10;※ 옆 칸까지 함께 복사하면 X 표시된 날은 뺌"></textarea>
-<p class="note" style="margin:4px 0 0">연도 없는 날짜는 <select id="my" aria-label="학년도"></select>학년도로 봄 (3~12월은 그해, 1~2월은 다음 해)</p></div>
+<div class="mcol"><div><label for="md">날짜 (시트에서 복사해 붙여 넣기)</label><textarea id="md" placeholder="예) 3/24&#10;3/31&#10;4.28.&#10;2026. 12. 14(월)"></textarea>
+<p class="note" style="margin:4px 0 0">연도 없는 날짜는 <b id="myt"></b>로 봄 (3~12월은 그해, 1~2월은 다음 해)<input type="hidden" id="my"></p></div>
 <div><label>교실</label><div class="rk" id="mrk" style="grid-template-columns:repeat(3,1fr)"></div></div></div>
 <label>시간</label><div class="qb"><select id="mg" aria-label="학년군"><option value="1~3">1~3학년 시정</option><option value="4~6" selected>4~6학년 시정</option></select><span id="mq"></span><span style="margin-left:6px">또는</span><select id="ms" aria-label="시작"></select>~<select id="me" aria-label="끝"></select></div>
 <label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="msplit" style="width:auto"> 교시마다 따로 저장 (교시별로 반이 다를 때)</label>
@@ -486,16 +489,21 @@ function mdraw(){const L=mlist(),S=mstat(L),ok=S.filter(x=>x.st==='ok');
 function mq(){$('mq').innerHTML=mbells().map(b=>`<button type="button" data-p="${esc(b.p)}" class="${msel.includes(b.p)?'on':''}">${esc(b.p)}${/^\d$/.test(b.p)?'교시':''}</button>`).join(' ');
  const L=mbells().filter(b=>msel.includes(b.p));if(L.length){$('ms').value=L[0].s;$('me').value=L[L.length-1].e}
  $('mper').hidden=!$('msplit').checked;if($('msplit').checked){const old={};$('mper').querySelectorAll('input').forEach(i=>old[i.dataset.p]=i.value);$('mper').innerHTML=L.length?L.map(b=>`<label>${esc(b.p)}${/^\d$/.test(b.p)?'교시':''}<input data-p="${esc(b.p)}" value="${esc(old[b.p]||'')}" placeholder="예: 1-${esc(b.p)}"></label>`).join(''):'<p class="note" style="margin:0">위에서 교시를 먼저 고르세요.</p>'}}
-$('radm').onclick=()=>{if(!BK)return;msel=[];MB=null;MBK='';const y=mY();$('my').innerHTML=[y-1,y,y+1].map(v=>`<option${v===y?' selected':''}>${v}</option>`).join('');
+$('radm').onclick=()=>{if(!BK)return;msel=[];MB=null;MBK='';const y=year()||2027;$('my').value=y;$('myt').textContent=y+'학년도';
  $('mrk').innerHTML=BK.rooms.map(r=>`<label><input type="checkbox" value="${esc(r.n)}">${esc(r.n)}</label>`).join('');opts($('ms'),'09:00');opts($('me'),'09:40');$('md').value='';$('mw').value='';$('mn').value=store();$('msplit').checked=false;$('mer').textContent='';
  try{$('mg').value=localStorage.getItem('bgrp')||'4~6'}catch(x){}mq();mdraw();$('mdlg').showModal();$('md').focus()};
 $('mq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=msel.indexOf(b.dataset.p);i<0?msel.push(b.dataset.p):msel.splice(i,1);mq();mdraw()};
 $('mg').onchange=()=>{msel=[];mq();mdraw()};$('msplit').onchange=()=>{mq();mdraw()};$('ms').onchange=$('me').onchange=()=>{msel=[];mq();mdraw()};
-['md','mw','my'].forEach(k=>$(k).oninput=$(k).onchange=mdraw);$('mrk').onchange=mdraw;$('mper').oninput=mdraw;$('mcx').onclick=()=>$('mdlg').close();$('mf').onsubmit=e=>e.preventDefault();
+['md','mw'].forEach(k=>$(k).oninput=$(k).onchange=mdraw);$('mrk').onchange=mdraw;$('mper').oninput=mdraw;$('mcx').onclick=()=>$('mdlg').close();$('mf').onsubmit=e=>e.preventDefault();
 $('msv').onclick=async()=>{const ok=mstat(mlist()).filter(x=>x.st==='ok');if(!ok.length)return;store($('mn').value.trim());$('mdlg').close();$('svg').hidden=false;$('svt').textContent='여러 날 예약을 저장하는 중… ('+ok.length+'건)';
- try{const r=await call('save',{kind:'b',action:'bulk',name:store(),list:ok.map(x=>({d:x.d,rooms:x.rooms,s:x.s,e:x.e,who:x.who}))});msg(r.n+'건 예약했습니다.'+(r.skip&&r.skip.length?' 그사이 겹친 '+r.skip.length+'건은 빼고 저장했습니다.':''));rday=ok[0].d}
+ try{const r=await call('save',{kind:'b',action:'bulk',name:store(),list:ok.map(x=>({d:x.d,rooms:x.rooms,s:x.s,e:x.e,who:x.who}))});rday=ok[0].d;if(r.n)undo(r.n+'건 예약했습니다.'+(r.skip&&r.skip.length?' (겹친 '+r.skip.length+'건 뺌)':''),r.g);else msg('겹쳐서 저장한 예약이 없습니다.')}
  catch(x){msg('저장하지 못했습니다. '+String(x.message||x).replace(/^(Exception|Error):\s*/,''))}finally{await bload(true);rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}};
 $('bdelg').onclick=()=>{const b=$('bdelg');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 모두 취소';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='같이 넣은 예약 모두 취소'}},3000);return}delete b.dataset.sure;
  const g=bcur.g;$('bdlg').close();BK.items=BK.items.filter(v=>v.g!==g);rdraw();bsend({action:'deleteGroup',g},'같이 넣은 예약을 모두 취소했습니다.')};
+/* 방금 넣은 여러 날 예약 되돌리기: 저장 직후 5초 동안 알림에 [되돌리기] */
+let UT=0;
+function undo(text,g){clearInterval(UT);const u=$('undo');$('ts').hidden=true;$('unt').textContent=text;let n=5;$('unc').textContent=n+'초';u.hidden=false;
+ UT=setInterval(()=>{n--;$('unc').textContent=n+'초';if(n<=0){clearInterval(UT);u.hidden=true}},1000);
+ $('unb').onclick=()=>{clearInterval(UT);u.hidden=true;BK.items=BK.items.filter(v=>v.g!==g);rdraw();bsend({action:'deleteGroup',g},'방금 넣은 예약을 되돌렸습니다.')}}
 recall();show();
 </script></body></html>
