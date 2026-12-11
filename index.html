@@ -237,7 +237,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 <label for="ft">일정 내용</label><input id="ft" placeholder="예: 학교운영위원회(회의실)">
 <div class="two"><div><label for="fs">날짜</label><input id="fs" type="date"></div><div><label for="fe">끝나는 날 (하루면 비움)</label><input id="fe" type="date"></div></div>
 <label for="fh">시간 (종일이면 비움)</label><input id="fh" placeholder="예: 15:30">
-<div id="dx"><label>구분</label><div class="pick three"><label><input type="radio" name="wh" value="교사">교사</label><label><input type="radio" name="wh" value="학생">학생</label><label><input type="radio" name="wh" value="전체">전체</label></div>
+<div id="dx"><label>구분</label><div class="pick three"><label><input type="radio" name="wh" value="전체">전체</label><label><input type="radio" name="wh" value="교사">교사</label><label><input type="radio" name="wh" value="학생">학생</label></div>
 <label for="fb">세부 내용</label><textarea id="fb" placeholder="한 줄에 하나씩"></textarea></div>
 <label for="fn">입력하는 사람 (안 적어도 됨)</label><input id="fn" placeholder="이름, 입력기록 탭에 남음">
 <p class="note" id="sn"></p><p class="note" id="er" role="alert" style="color:#9c2b22;font-weight:600"></p>
@@ -285,8 +285,8 @@ const NEWIT=/^(\*|※|-|•|·|▶|▷|○|◦|ㆍ|\d+[).]|\(\d+\)|[①-⑳]|[\u
 function lines(s){const bl=/^•/m.test(s),out=[];String(s||'').split('\n').forEach(raw=>{const has=/^\s*•/.test(raw),l=raw.replace(/^\s*•\s*/,'').replace(/\s+/g,' ').trim();if(!l)return;if(bl&&!has&&out.length&&!NEWIT.test(l)&&!l.includes(':')&&!out[out.length-1].includes(':'))out[out.length-1]+=' '+l;else out.push(l)});return out}
 // 시간 칸의 시각이 세부 내용 맨 앞에 또 있으면 뺌
 function dropTime(a,h){const m=String(h||'').match(/^(\d{1,2}:\d{2})/);if(!m||!a.length)return a;const re=new RegExp('^([-·•]\\s*)?\\(?'+m[1].replace(/^0/,'0?')+'(\\s*~\\s*(\\d{1,2}:\\d{2})?)?\\)?(?=$|[\\s,·)])\\s*[,·]?\\s*'),f=a[0].replace(re,(x,b)=>b||''),o=a.slice();if(/^[-·•]?\s*$/.test(f))o.shift();else o[0]=f;return o}
-const WO={교사:1,학생:2,전체:3},tk=h=>{const m=String(h||'').match(/(\d{1,2}):(\d{2})/);return m?m[1]*60+ +m[2]:1e5};
-// 달력 순서: 월중 행사(휴일 → 시간순 → 종일) 다음에 일일계획(교사 → 학생 → 전체, 시간순, 종일은 맨 뒤)
+const WO={전체:1,교사:2,학생:3},tk=h=>{const m=String(h||'').match(/(\d{1,2}):(\d{2})/);return m?m[1]*60+ +m[2]:1e5};
+// 달력 순서: 월중 행사(휴일 → 시간순 → 종일) 다음에 일일계획(전체 → 교사 → 학생, 시간순, 종일은 맨 뒤)
 const ord=(x,y)=>(x.d||0)-(y.d||0)||(x.d?WO[x.w]-WO[y.w]:(kind(y.t)===4)-(kind(x.t)===4))||tk(x.h)-tk(y.h);
 function evb(e,x){if(e.d)return `<button class="ev dy${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="일일계획 · 눌러서 고치기"><i class="w${({교사:1,학생:2,전체:3})[e.w]}">${e.w}</i>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`;return `<button class="ev k${kind(e.t)}${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="${e.ro?'비고 칸의 내용 (시트에서 고침)':'눌러서 고치기'}"${e.ro?' disabled':''}>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`}
 function cal(){
@@ -304,7 +304,7 @@ function day(){
  const d=D(sel),x=DAYS[sel],lab=(d.getMonth()+1)+'월 '+d.getDate()+'일('+W[d.getDay()]+')';
  $('dn').textContent=+TODAY.slice(8);$('dw').textContent=TODAY.slice(0,4)+'년 '+(+TODAY.slice(5,7))+'월 '+W[D(TODAY).getDay()]+'요일';{const z=DAYS[TODAY];$('ds').textContent=z&&z.no?'수업일 '+z.no+(z.total?' / '+z.total:''):''}
  $('ih').textContent=lab+' 주요 안내';$('vh').textContent=lab+' 봉사·이작전';
- const o={'교사':1,'학생':2,'전체':3};
+ const o={'전체':1,'교사':2,'학생':3};
  $('go').hidden=!x;$('go').href=VIEW+'?d='+sel;
  {const r=x&&x.rollSum?`<span>재적 <b>${x.rollSum}</b> <small>(${x.roll.join('·')})</small></span>${x.backSum?`<span>귀국 <b>${x.backSum}</b></span>`:''}${x.all?`<span>총 <b>${x.all}</b></span>`:''}`:'',k=x&&x.care&&x.care.length?`<span>돌봄 <b>${x.care.join('·')}</b></span>`:'',w=x&&x.warn?`<span class="wn">${esc(x.warn)}</span>`:'',e=$('strip');e.innerHTML=w+(r||k?`<span style="font-weight:700">${lab}</span>`:'')+r+k;e.hidden=!(w||r||k)}
  const it=DL.filter(v=>v.days.includes(sel)).sort((a,b)=>o[a.w]-o[b.w]||tk(a.h)-tk(b.h));
