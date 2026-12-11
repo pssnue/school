@@ -32,7 +32,7 @@ main.room>:not(#vRoom){display:none!important}#vRoom[hidden]{display:none}
 .rc{position:relative;border-left:1px solid var(--line);cursor:copy;background-image:linear-gradient(#eef1ef 1px,transparent 1px);background-size:100% var(--hr)}
 .rc.free{background-color:#f3fbf6}
 .rb{position:absolute;left:3px;right:3px;border-radius:6px;padding:2px 6px;font-size:12px;line-height:1.3;overflow:hidden;cursor:pointer;border:1px solid}
-.rb.fx{background:#eceeed;border-color:#d4d9d6;color:#5d6963;cursor:default}.rb.bk{background:#c8ebd5;border-color:#2e8b57;border-left:4px solid #1f7a45;color:#123d26;font-weight:600}.rb.bk:hover{background:#b5e2c6}.rb.bk b{display:block;font-variant-numeric:tabular-nums}.rb.pend{opacity:.6;border-style:dashed}
+.rb.fx{background:#eceeed;border-color:#d4d9d6;color:#5d6963;cursor:grab;user-select:none}.rb.fx.drag{opacity:.35}#rg.dragging,#rg.dragging *{cursor:grabbing!important}.dtg{position:absolute;left:3px;right:3px;border-radius:6px;border:2px dashed;font-size:12px;font-weight:700;padding:2px 6px;pointer-events:none;z-index:5;line-height:1.3}.dtg.mv{background:#e3f4ea;border-color:#2e8b57;color:#1f5e3a}.dtg.sw{background:#e4ecf7;border-color:#2f5d9e;color:#1f3f6e}.dtg.no{background:#fbe9e7;border-color:#c0392b;color:#9c2b22}.rb.bk{background:#c8ebd5;border-color:#2e8b57;border-left:4px solid #1f7a45;color:#123d26;font-weight:600}.rb.bk:hover{background:#b5e2c6}.rb.bk b{display:block;font-variant-numeric:tabular-nums}.rb.pend{opacity:.6;border-style:dashed}
 .rb.hit{box-shadow:0 0 0 2px #d9a21b}
 .lg .sw{display:inline-block;width:14px;height:12px;border-radius:3px;vertical-align:-1px;margin:0 4px 0 0;border:1px solid}.lg .sw.fx{background:#eceeed;border-color:#c4cbc7}.lg .sw.bk{background:#c8ebd5;border-color:#2e8b57;border-left:4px solid #1f7a45;margin-left:8px}
 .rg .rh[data-r]{cursor:pointer}.rg .rh[data-r]:hover,.rc:hover{background-color:#f1f8f4}.rc{cursor:pointer}
@@ -192,8 +192,10 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 <p class="note" id="fsub" style="margin:0 0 8px"></p>
 <div class="fm"><label><input type="radio" name="fmode" value="empty" checked><span>이 날 비우기<small>이 반이 그날 이 교실을 쓰지 않음 → 빈칸이 되어 누구나 예약 가능</small></span></label>
 <label><input type="radio" name="fmode" value="give"><span>다른 반에게 넘기기<small>협의한 반이 이 시간에 대신 사용</small></span></label>
-<label><input type="radio" name="fmode" value="swap"><span>다른 고정 수업과 서로 바꾸기<small>그날만 두 반의 시간을 맞바꿈</small></span></label></div>
+<label><input type="radio" name="fmode" value="swap"><span>다른 고정 수업과 서로 바꾸기<small>그날만 두 반의 시간을 맞바꿈</small></span></label>
+<label><input type="radio" name="fmode" value="move"><span>다른 시간으로 옮기기<small>같은 교실의 그날 빈 교시로 옮김</small></span></label></div>
 <div id="fgive" hidden><label for="fw">넘겨받는 반·용도</label><input id="fw" placeholder="예: 5-1 체육"></div>
+<div id="fmove" hidden><label for="fm2">옮길 시간 (같은 날 같은 교실 빈 교시)</label><select id="fm2"></select></div>
 <div id="fswap" hidden><label for="fo">바꿀 상대 (같은 날 같은 교실 고정 수업)</label><select id="fo"></select></div>
 <div class="two"><div><label for="fwith">협의한 선생님 (꼭 적기)</label><input id="fwith" placeholder="예: 4-3 담임 김○○"></div><div><label for="fn2">입력하는 사람</label><input id="fn2" placeholder="이름, 입력기록에 남음"></div></div>
 <p class="note" id="fer" role="alert" style="color:#9c2b22;font-weight:600"></p>
@@ -425,7 +427,7 @@ function rdraw(){const d=D(rday);$('rt').textContent=(d.getMonth()+1)+'월 '+d.g
  BK.rooms.forEach(r=>{h+=`<div class="rc ${fs&&free(r.n)?'free':''}" data-r="${esc(r.n)}" style="height:${H}px;background-position:0 ${20*PX}px">`+fixedEx(rday).filter(x=>x.room===r.n).map(x=>{const a=Math.max(mi(x.s),T0),b=Math.min(mi(x.e),T1);return b>a?`<div class="rb fx ex" data-g="${esc(x.g)}" style="top:${(a-T0)*PX}px;height:${(b-a)*PX-2}px" title="${esc(x.s+'~'+x.e+' '+x.cls+' 고정 수업 — 이 날만 바꿈 (협의: '+x.with+')')}"><span class="rn">${esc(x.cls)}</span><span class="rt">${esc(x.s)}~${esc(x.e)}</span></div>`:''}).join('')+U.filter(u=>u.room===r.n).map(u=>{const a=Math.max(mi(u.s),T0),b=Math.min(mi(u.e),T1);if(b<=a)return'';const hit=fs&&u.s<fz&&fa<u.e;
   return `<div class="rb ${u.fx?'fx':'bk'}${u.x&&u.x.pend?' pend':''}${hit?' hit':''}" ${u.id?`data-id="${esc(u.id)}"`:''}${u.fx?` data-fx="${esc(JSON.stringify({room:u.room,s:u.s,e:u.e,cls:u.cls}))}"`:''} style="top:${(a-T0)*PX}px;height:${(b-a)*PX-2}px" title="${esc(u.s+'~'+u.e+' '+u.who+(u.by?' · '+u.by:''))}"><span class="rn">${esc(u.who)}</span><span class="rt">${esc(u.s)}~${esc(u.e)}</span></div>`}).join('')+'</div>'});
  $('rg').innerHTML=h}
-$('rg').onclick=e=>{const b=e.target.closest('.rb');if(b&&b.dataset.id){bview(b.dataset.id);return}if(b&&b.dataset.fx){fopen(JSON.parse(b.dataset.fx));return}if(b&&b.dataset.g){fview(b.dataset.g);return}const c=e.target.closest('[data-r]');if(!c)return;let t='';if(c.classList.contains('rc')){const y=e.clientY-c.getBoundingClientRect().top;t=hh(T0+Math.floor(y/PX))}ropen(c.dataset.r,t)};
+$('rg').onclick=e=>{if(DRG.skip){DRG.skip=0;return}const b=e.target.closest('.rb');if(b&&b.dataset.id){bview(b.dataset.id);return}if(b&&b.dataset.fx){fopen(JSON.parse(b.dataset.fx));return}if(b&&b.dataset.g){fview(b.dataset.g);return}const c=e.target.closest('[data-r]');if(!c)return;let t='';if(c.classList.contains('rc')){const y=e.clientY-c.getBoundingClientRect().top;t=hh(T0+Math.floor(y/PX))}ropen(c.dataset.r,t)};
 /* 교실 하루 창: 달력에서 날짜를 누르면 그날을 고치듯, 교실을 누르면 그 교실의 그날을 교시별로 보고 빈 교시를 골라 예약 */
 let rroom='',rpick=[];
 function rgrp(){try{return localStorage.getItem('bgrp')||'4~6'}catch(x){return '4~6'}}
@@ -523,12 +525,13 @@ function undo(text,g){clearInterval(UT);const u=$('undo');$('ts').hidden=true;$(
 /* ── 고정 수업을 그날만 바꾸기 (협의한 선생님 이름 필수, 기록은 '고정 변경' 탭) ── */
 let FA=null;
 function fdl(x){const d=D(rday);return (d.getMonth()+1)+'월 '+d.getDate()+'일('+W[d.getDay()]+') '+x.s+'~'+x.e}
-function fmode(){const m=rv('fmode');$('fgive').hidden=m!=='give';$('fswap').hidden=m!=='swap';$('fer').textContent=''}
+function fmode(){const m=rv('fmode');$('fgive').hidden=m!=='give';$('fswap').hidden=m!=='swap';$('fmove').hidden=m!=='move';$('fer').textContent=''}
 function fopen(a){if(!BK)return;FA=a;$('ft2').textContent=a.room+' · '+a.cls+' 고정 수업';$('fsub').textContent=fdl(a)+' — 이 날만 바꾸고, 다음 주부터는 원래대로입니다.';
  $('ff').hidden=false;document.querySelector('.fm').hidden=false;$('fback').hidden=true;$('fsv').hidden=false;['fwith','fn2'].forEach(k=>$(k).closest('.two').hidden=false);
  rs('fmode','empty');$('fw').value='';$('fwith').value='';$('fn2').value=store();
  const O=fixed(rday).filter(x=>x.room===a.room&&!(x.s===a.s&&x.cls===a.cls)).sort((x,y)=>x.s<y.s?-1:x.s>y.s?1:0);
  $('fo').innerHTML=O.length?O.map((x,i)=>`<option value="${i}">${esc(x.s+'~'+x.e+' · '+x.cls)}</option>`).join(''):'<option value="">그날 '+esc(a.room)+'에 다른 고정 수업이 없습니다</option>';$('fo')._o=O;
+ const M=fslots(a);$('fm2').innerHTML=M.length?M.map((x,i)=>`<option value="${i}">${esc(x.p+'교시 '+x.s+'~'+x.e)}</option>`).join(''):'<option value="">그날 '+esc(a.room)+'에 빈 교시가 없습니다</option>';$('fm2')._o=M;
  fmode();$('fdlg').showModal()}
 function fview(g){const X=(BK.ex||[]).filter(x=>x.g===g);if(!X.length)return;const B=BK.items.filter(v=>v.g===g);FA=null;
  $('ft2').textContent='이 날만 바꾼 고정 수업';$('fsub').innerHTML=X.map(x=>esc(fdl(x)+' '+x.room+' · '+x.cls)).join('<br>')+(B.length?'<br>→ '+B.map(v=>esc(v.rooms.join(', ')+' '+v.s+'~'+v.e+' '+v.who)).join('<br>→ '):'<br>→ 비움')+'<br>협의: '+esc(X[0].with)+' · 입력: '+esc(X[0].by);
@@ -536,15 +539,46 @@ function fview(g){const X=(BK.ex||[]).filter(x=>x.g===g);if(!X.length)return;con
  const b=$('fback');b.hidden=false;b.textContent='원래대로 되돌리기';delete b.dataset.sure;b.onclick=()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 되돌리기';return}$('fdlg').close();BK.ex=(BK.ex||[]).filter(x=>x.g!==g);BK.items=BK.items.filter(v=>v.g!==g);rdraw();bsend({action:'deleteGroup',g},'고정 수업으로 되돌렸습니다.')};
  $('fdlg').showModal()}
 document.querySelectorAll('[name=fmode]').forEach(r=>r.onchange=fmode);$('fcx').onclick=()=>$('fdlg').close();$('ff').onsubmit=e=>e.preventDefault();
-$('fsv').onclick=async()=>{const m=rv('fmode'),w=$('fwith').value.trim(),who=$('fw').value.trim(),O=$('fo')._o||[],b=m==='swap'?O[+$('fo').value]:null;
+$('fsv').onclick=async()=>{const m=rv('fmode'),w=$('fwith').value.trim(),who=$('fw').value.trim(),O=$('fo')._o||[],b=m==='swap'?O[+$('fo').value]:null,to=m==='move'?($('fm2')._o||[])[+$('fm2').value]:null;
  if(m==='give'&&!who){$('fer').textContent='넘겨받는 반이나 용도를 적어 주세요.';$('fw').focus();return}
  if(m==='swap'&&!b){$('fer').textContent='서로 바꿀 고정 수업을 골라 주세요.';return}
+ if(m==='move'&&!to){$('fer').textContent='옮길 시간을 골라 주세요.';return}
  if(!w){$('fer').textContent='협의한 선생님을 적어 주세요.';$('fwith').focus();return}
  store($('fn2').value.trim());$('fdlg').close();const a=FA,d=rday;
  BK.ex=(BK.ex||[]).concat([a].concat(b?[b]:[]).map(x=>({d,room:x.room,s:x.s,e:x.e,cls:x.cls,with:w,g:'p'})));
- BPEND=m==='give'?[{d,rooms:[a.room],s:a.s,e:a.e,who:who+' (협의: '+w+')',id:'p1',pend:1}]:b?[{d,rooms:[b.room],s:b.s,e:b.e,who:a.cls+' (바꿈)',id:'p1',pend:1},{d,rooms:[a.room],s:a.s,e:a.e,who:b.cls+' (바꿈)',id:'p2',pend:1}]:[];rdraw();
+ BPEND=m==='move'?[{d,rooms:[a.room],s:to.s,e:to.e,who:a.cls+' (옮김)',id:'p1',pend:1}]:m==='give'?[{d,rooms:[a.room],s:a.s,e:a.e,who:who+' (협의: '+w+')',id:'p1',pend:1}]:b?[{d,rooms:[b.room],s:b.s,e:b.e,who:a.cls+' (바꿈)',id:'p1',pend:1},{d,rooms:[a.room],s:a.s,e:a.e,who:b.cls+' (바꿈)',id:'p2',pend:1}]:[];rdraw();
  $('svg').hidden=false;$('svt').textContent='고정 수업을 바꾸는 중…';
- try{await call('save',{kind:'b',action:'fix',mode:m,d,a:{room:a.room,s:a.s,e:a.e,cls:a.cls},b:b&&{room:b.room,s:b.s,e:b.e,cls:b.cls},who,with:w,name:store()});msg({empty:'이 날 비웠습니다.',give:'넘겼습니다.',swap:'서로 바꿨습니다.'}[m])}
+ try{await call('save',{kind:'b',action:'fix',mode:m,d,a:{room:a.room,s:a.s,e:a.e,cls:a.cls},b:b&&{room:b.room,s:b.s,e:b.e,cls:b.cls},to:to&&{s:to.s,e:to.e},who,with:w,name:store()});msg({empty:'이 날 비웠습니다.',give:'넘겼습니다.',swap:'서로 바꿨습니다.',move:'옮겼습니다.'}[m])}
  catch(x){msg('바꾸지 못했습니다. '+String(x.message||x).replace(/^(Exception|Error):\s*/,''))}finally{BPEND=[];await bload(true);rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}};
+
+/* 고정 수업 끌어서 옮기기: 같은 교실 세로줄 안에서만. 놓으면 바로 저장하지 않고 '이 날만 바꾸기' 창을 채워서 엶 (협의 이름 받기) */
+function fgrp(c){return /^[123]/.test(c)?'1~3':'4~6'}
+function fslots(a){const U=used(rday).filter(u=>u.room===a.room&&!(u.fx&&u.s===a.s&&u.cls===a.cls));
+ return BK.bells.filter(b=>b.g===fgrp(a.cls)&&/^\d$/.test(b.p)&&b.s!==a.s&&!U.some(u=>u.s<b.e&&b.s<u.e)).sort((x,y)=>x.s<y.s?-1:1)}
+const DRG={};
+function dtarget(e){const a=DRG.a,col=document.elementFromPoint(e.clientX,e.clientY)?.closest('.rc');
+ if(!col||col.dataset.r!==a.room)return{kind:'no',why:'같은 교실 안에서만 옮길 수 있습니다',bell:null};
+ const t=T0+(e.clientY-col.getBoundingClientRect().top)/PX,B=BK.bells.filter(b=>b.g===fgrp(a.cls)&&/^\d$/.test(b.p));
+ let bell=B.find(b=>mi(b.s)<=t&&t<mi(b.e))||B.slice().sort((x,y)=>Math.abs((mi(x.s)+mi(x.e))/2-t)-Math.abs((mi(y.s)+mi(y.e))/2-t))[0];
+ if(!bell||bell.s===a.s)return{kind:'',bell:null};
+ const U=used(rday).filter(u=>u.room===a.room&&u.s<bell.e&&bell.s<u.e&&!(u.fx&&u.s===a.s&&u.cls===a.cls));
+ if(!U.length)return{kind:'mv',bell,col};
+ const fx=U.filter(u=>u.fx);if(fx.length===U.length&&fx.length)return{kind:'sw',bell,col,b:fx[0]};
+ return{kind:'no',bell,col,why:'이미 예약이 있는 시간입니다'}}
+function dshow(T){document.querySelectorAll('.dtg').forEach(x=>x.remove());if(!T.kind)return;
+ const bell=T.bell,col=T.col||document.querySelector('.rc[data-r="'+CSS.escape(DRG.a.room)+'"]');if(!col)return;
+ const y=bell?(mi(bell.s)-T0)*PX:(mi(DRG.a.s)-T0)*PX,h=bell?(mi(bell.e)-mi(bell.s))*PX-2:(mi(DRG.a.e)-mi(DRG.a.s))*PX-2;
+ const el=document.createElement('div');el.className='dtg '+T.kind;el.style.top=y+'px';el.style.height=h+'px';
+ el.textContent=T.kind==='mv'?bell.p+'교시로 옮기기':T.kind==='sw'?T.b.cls+'와 서로 바꾸기':T.why;col.appendChild(el)}
+$('rg').addEventListener('pointerdown',e=>{if(e.button!==0)return;const b=e.target.closest('.rb.fx');if(!b||!b.dataset.fx)return;DRG.a=JSON.parse(b.dataset.fx);DRG.el=b;DRG.x=e.clientX;DRG.y=e.clientY;DRG.on=0});
+document.addEventListener('pointermove',e=>{if(!DRG.a)return;if(!DRG.on){if(Math.hypot(e.clientX-DRG.x,e.clientY-DRG.y)<8)return;DRG.on=1;DRG.el.classList.add('drag');$('rg').classList.add('dragging')}
+ e.preventDefault();DRG.t=dtarget(e);dshow(DRG.t)});
+document.addEventListener('pointerup',e=>{if(!DRG.a)return;const a=DRG.a,on=DRG.on,T=on?dtarget(e):null;DRG.a=null;DRG.on=0;document.querySelectorAll('.dtg').forEach(x=>x.remove());$('rg').classList.remove('dragging');DRG.el&&DRG.el.classList.remove('drag');
+ if(!on)return;DRG.skip=1;setTimeout(()=>DRG.skip=0,400);
+ if(!T||!T.kind)return;if(T.kind==='no'){msg(T.why+'.');return}
+ fopen(a);if(T.kind==='sw'){rs('fmode','swap');const O=$('fo')._o||[],i=O.findIndex(x=>x.s===T.b.s&&x.cls===T.b.cls);if(i>=0)$('fo').value=i}
+ else{rs('fmode','move');const M=$('fm2')._o||[],i=M.findIndex(x=>x.s===T.bell.s);if(i>=0)$('fm2').value=i}
+ fmode();setTimeout(()=>$('fwith').focus(),50)});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DRG.a){DRG.on=0;DRG.a=null;document.querySelectorAll('.dtg').forEach(x=>x.remove());$('rg').classList.remove('dragging');DRG.el&&DRG.el.classList.remove('drag')}});
 recall();show();
 </script></body></html>
