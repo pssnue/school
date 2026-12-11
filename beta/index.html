@@ -272,12 +272,14 @@ $('dlg').querySelector('form').onsubmit=e=>e.preventDefault();$('cx').onclick=()
 /* ── 급식: 나이스 교육정보 개방 포털에서 바로 받음 (시트·앱스스크립트와 상관없음, 받은 달은 이 PC에 6시간 보관) ── */
 const NEIS='https://open.neis.go.kr/hub/mealServiceDietInfo?Type=json&ATPT_OFCDC_SC_CODE=B10&SD_SCHUL_CODE=7091367';
 const MEAL={};
-async function meal(m){const k='meal:'+m;if(MEAL[m]&&Date.now()-MEAL[m].t<216e5)return;
+async function meal(m){const k='meal2:'+m;if(MEAL[m]&&Date.now()-MEAL[m].t<216e5)return;
  try{const o=JSON.parse(localStorage.getItem(k)||'null');if(o&&Date.now()-o.t<216e5){MEAL[m]=o;meal1();return}}catch(x){}
- const last=new Date(+m.slice(0,4),+m.slice(5),0).getDate(),q=NEIS+'&MLSV_FROM_YMD='+m.replace('-','')+'01&MLSV_TO_YMD='+m.replace('-','')+last+'&pSize=5&pIndex=';
- const get=async i=>{const j=await (await fetch(q+i,{credentials:'omit'})).json(),x=j.mealServiceDietInfo;if(x)return x;if(j.RESULT&&j.RESULT.CODE==='INFO-200')return null;throw new Error('급식')};
- try{const a=await get(1),rows=a?a[1].row.slice():[];const n=a?Math.ceil(a[0].head[0].list_total_count/5):0;
-  (await Promise.all(Array.from({length:Math.max(0,n-1)},(_,i)=>get(i+2)))).forEach(x=>x&&rows.push(...x[1].row));
+ // 인증키 없이 쓰면 한 번에 5건만 주므로 주 단위로 나눠 동시에 받음 (한 주에 5건이 넘으면 그 주는 하루씩)
+ const f8=x=>x.replace(/-/g,''),get=async(a,b)=>{const j=await (await fetch(NEIS+'&MLSV_FROM_YMD='+f8(a)+'&MLSV_TO_YMD='+f8(b),{credentials:'omit'})).json(),x=j.mealServiceDietInfo;
+  if(x){const r=x[1].row;if(x[0].head[0].list_total_count>r.length&&a<b){const o=[];for(let k=a;k<=b;k=add(k,1))o.push(get(k,k));return (await Promise.all(o)).flat()}return r}
+  if(j.RESULT&&j.RESULT.CODE==='INFO-200')return [];throw new Error('급식')};
+ try{const end=add(nextYm(m,1)+'-01',-1),wk=[];for(let a=m+'-01';a<=end;){let b=add(a,6-D(a).getDay());if(b>end)b=end;wk.push(get(a,b));a=add(b,1)}
+  const rows=(await Promise.all(wk)).flat();
   const d={};rows.forEach(r=>{const day=r.MLSV_YMD.replace(/(\d{4})(\d\d)(\d\d)/,'$1-$2-$3');(d[day]=d[day]||[]).push({n:r.MMEAL_SC_NM,m:String(r.DDISH_NM).split(/<br\s*\/?>/i).map(v=>v.trim()).filter(Boolean),k:r.CAL_INFO||''})});
   MEAL[m]={t:Date.now(),d};try{localStorage.setItem(k,JSON.stringify(MEAL[m]))}catch(x){}
  }catch(x){if(!MEAL[m])MEAL[m]={t:Date.now()-216e5+3e5,d:null}}
