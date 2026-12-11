@@ -141,6 +141,9 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .ev b{background:rgba(255,255,255,.7);border-radius:4px;padding:0 3px}.ev.dy b{background:var(--g2);color:var(--g)}
 .ad{list-style:none;margin:0;padding:0;max-height:60vh;overflow:auto}.ad li{padding:5px 0;border-top:1px solid var(--line);font-size:14.5px;line-height:1.55}.ad li:first-child{border-top:0}
 .lk a{color:var(--g);font-weight:700;cursor:pointer;text-decoration:underline}
+.rb .rn{display:block;font-weight:700;font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rb .rt{display:block;font-size:10.5px;font-weight:500;opacity:.8;font-variant-numeric:tabular-nums;white-space:nowrap}
+.rb.fx{background:#e8ebee;border-color:#cdd3da;color:#34404a}
 </style>
 </head>
 <body>
@@ -384,7 +387,7 @@ function rdraw(){const d=D(rday);$('rt').textContent=(d.getMonth()+1)+'월 '+d.g
  let ax='';for(let t=T0+20;t<T1;t+=30)ax+=`<span style="top:${(t-T0)*PX}px">${hh(t)}</span>`;
  h+=`<div class="ax" style="height:${H}px">${ax}</div>`;
  BK.rooms.forEach(r=>{h+=`<div class="rc ${fs&&free(r.n)?'free':''}" data-r="${esc(r.n)}" style="height:${H}px;background-position:0 ${20*PX}px">`+U.filter(u=>u.room===r.n).map(u=>{const a=Math.max(mi(u.s),T0),b=Math.min(mi(u.e),T1);if(b<=a)return'';const hit=fs&&u.s<fz&&fa<u.e;
-  return `<div class="rb ${u.fx?'fx':'bk'}${u.x&&u.x.pend?' pend':''}${hit?' hit':''}" ${u.id?`data-id="${esc(u.id)}"`:''} style="top:${(a-T0)*PX}px;height:${(b-a)*PX-2}px" title="${esc(u.s+'~'+u.e+' '+u.who+(u.by?' · '+u.by:''))}">${u.fx?'':`<b>${esc(u.s)}~${esc(u.e)}</b>`}${esc(u.who)}</div>`}).join('')+'</div>'});
+  return `<div class="rb ${u.fx?'fx':'bk'}${u.x&&u.x.pend?' pend':''}${hit?' hit':''}" ${u.id?`data-id="${esc(u.id)}"`:''} style="top:${(a-T0)*PX}px;height:${(b-a)*PX-2}px" title="${esc(u.s+'~'+u.e+' '+u.who+(u.by?' · '+u.by:''))}"><span class="rn">${esc(u.who)}</span><span class="rt">${esc(u.s)}~${esc(u.e)}</span></div>`}).join('')+'</div>'});
  $('rg').innerHTML=h}
 $('rg').onclick=e=>{const b=e.target.closest('.rb');if(b&&b.dataset.id){bview(b.dataset.id);return}const c=e.target.closest('[data-r]');if(!c)return;let t='';if(c.classList.contains('rc')){const y=e.clientY-c.getBoundingClientRect().top;t=hh(T0+Math.floor(y/PX))}ropen(c.dataset.r,t)};
 /* 교실 하루 창: 달력에서 날짜를 누르면 그날을 고치듯, 교실을 누르면 그 교실의 그날을 교시별로 보고 빈 교시를 골라 예약 */
@@ -393,8 +396,9 @@ function rgrp(){try{return localStorage.getItem('bgrp')||'4~6'}catch(x){return '
 function rrows(){const g=$('rgp').value,U=used(rday).filter(u=>u.room===rroom);
  return BK.bells.filter(b=>b.g===g).sort((a,b)=>a.s<b.s?-1:1).map(b=>({...b,lunch:!/^\d$/.test(b.p),hit:U.filter(u=>u.s<b.e&&b.s<u.e)}))}
 function rlist(){const L=rrows();$('rpl').innerHTML=L.map(b=>{const nm=esc(b.p)+(b.lunch?'':'교시'),tm=esc(b.s+'~'+b.e);
-  if(b.hit.length){const u=b.hit[0];return u.fx?`<div class="fx"><span class="pn">${nm}</span><span class="tm">${tm}</span><span>${esc(u.who)} 수업</span><span></span></div>`
-   :`<div class="bk"><span class="pn">${nm}</span><span class="tm">${tm}</span><span>${esc(u.who)}${u.by?' · '+esc(u.by):''}${u.s!==b.s||u.e!==b.e?' <small>('+esc(u.s+'~'+u.e)+')</small>':''}</span>${u.id&&!(u.x&&u.x.pend)?`<button type="button" data-id="${esc(u.id)}">취소</button>`:'<span></span>'}</div>`}
+  if(b.hit.length){const bk=b.hit.filter(u=>!u.fx),fx=b.hit.filter(u=>u.fx),fxt=fx.map(u=>esc(u.who)+' 수업').join(', ');
+   if(!bk.length)return `<div class="fx"><span class="pn">${nm}</span><span class="tm">${tm}</span><span>${fxt}</span><span></span></div>`;
+   return `<div class="bk"><span class="pn">${nm}</span><span class="tm">${tm}</span><span>${bk.map(u=>esc(u.who)+(u.by?' · '+esc(u.by):'')+(u.s!==b.s||u.e!==b.e?' <small>('+esc(u.s+'~'+u.e)+')</small>':'')).join('<br>')}${fxt?'<br><small>'+fxt+'</small>':''}</span><span>${bk.filter(u=>u.id&&!(u.x&&u.x.pend)).map(u=>`<button type="button" data-id="${esc(u.id)}">취소</button>`).join(' ')}</span></div>`}
   return `<div class="fr0${rpick.includes(b.p)?' on':''}${b.lunch?' lu':''}" data-p="${esc(b.p)}"><span class="pn">${nm}</span><span class="tm">${tm}</span><span class="st">${rpick.includes(b.p)?'✓ 고름':'비어 있음'}</span><span></span></div>`}).join('');
  $('rsv').textContent=rpick.length?rpick.length+'개 교시 예약':'예약';$('rsv').disabled=!rpick.length;$('rsv').style.opacity=rpick.length?'':.45}
 function ropen(room,t){if(!BK)return;rroom=room;rpick=[];$('rgp').value=rgrp();const d=D(rday);$('rtt').textContent=room+' · '+(d.getMonth()+1)+'월 '+d.getDate()+'일('+W[d.getDay()]+')';
