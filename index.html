@@ -436,7 +436,7 @@ try{if(localStorage.getItem('view')==='room'||/[?&]v=room/.test(location.search)
 const DAILY='https://script.google.com/macros/s/AKfycbxdxjjYM6Y1X4hhN-Yq82pnBL0nRox136keJcrcFd8KSTVWmBDmY4B8RhvMd04kEpFCMw/exec';let AD=null;
 async function always(k){$('at').textContent=k==='guide'?'생활지도 중점':'업무 상시 안내';$('ab').innerHTML='<li>불러오는 중…</li>';$('adlg').showModal();
  try{if(!AD){const ts=TABS.filter(Boolean).sort(),d=ts.includes(sel)?sel:(ts.filter(t=>t<=sel).pop()||ts[0]);if(!d)throw new Error('날짜 탭이 없습니다');
-  const j=await (await fetch(DAILY+'?api=day&d='+d,{credentials:'omit'})).json();if(!j||j.error)throw new Error(j&&j.error||'');AD=j}
+  for(const t of [d,ts.find(t=>t>=year()+'-03-01'),year()+'-03-02']){if(!t)continue;const j=await (await fetch(DAILY+'?api=day&d='+t,{credentials:'omit'})).json(),x=j&&(j.data||j);if(x&&!j.error&&((x.guide||[]).length||(x.always||[]).length)){AD=x;break}}if(!AD)throw new Error('')}
   const a=AD[k]||[];$('ab').innerHTML=a.length?a.map(l=>'<li>'+hl(l).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">$1</a>')+'</li>').join(''):'<li>등록된 내용이 없습니다.</li>'}
  catch(x){$('ab').innerHTML='<li>불러오지 못했습니다. 일일계획 화면에서 확인해 주세요.</li>'}}
 $('lg1').onclick=()=>always('guide');$('lg2').onclick=()=>always('always');
