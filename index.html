@@ -144,6 +144,13 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 .rb .rn{display:block;font-weight:700;font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rb .rt{display:block;font-size:10.5px;font-weight:500;opacity:.8;font-variant-numeric:tabular-nums;white-space:nowrap}
 .rb.fx{background:#e8ebee;border-color:#cdd3da;color:#34404a}
+#mdlg{width:760px}#mdlg select{border:1px solid #bcc7c1;border-radius:7px;padding:5px 6px;font:inherit;font-weight:400}
+#mdlg textarea{width:100%;min-height:96px;font:inherit;border:1px solid #bcc7c1;border-radius:8px;padding:8px 10px}
+.mcol{display:grid;grid-template-columns:1fr 1fr;gap:14px}.mper{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px;font-size:13.5px}.mper label{display:flex;gap:6px;align-items:center;font-weight:600!important;margin:0!important;white-space:nowrap}.mper input{flex:1;min-width:0}.mper input{padding:5px 8px!important}
+.mpv{max-height:230px;overflow:auto;border:1px solid var(--line);border-radius:8px;font-size:13px;margin-top:6px}.mpv table{width:100%;border-collapse:collapse}.mpv td{padding:4px 8px;border-top:1px solid var(--line);vertical-align:top}.mpv tr:first-child td{border-top:0}
+.mpv .ok{color:#1f7a45;font-weight:700}.mpv .no{color:#9c2b22}.mpv .sk{color:#8a948e}.msum{font-weight:700;margin:8px 0 0;font-size:14px}
+#undo{position:fixed;left:50%;bottom:28px;transform:translateX(-50%);background:#1c2521;color:#fff;padding:9px 10px 9px 20px;border-radius:9px;z-index:10;display:flex;gap:14px;align-items:center;box-shadow:0 6px 24px rgba(0,0,0,.25)}#undo[hidden]{display:none}
+#undo button{background:#fff;color:#1c2521;border:0;border-radius:7px;padding:6px 12px;font-weight:700;cursor:pointer}#undo i{font-style:normal;opacity:.7;font-size:13px;font-variant-numeric:tabular-nums}
 </style>
 </head>
 <body>
@@ -161,7 +168,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
   <div class="card"><h2 id="vh">봉사·이작전</h2><dl id="vol"></dl></div>
 </aside>
 <main class="main" id="mn">
-  <section class="card" id="vRoom" hidden><div class="bar"><button id="rp" aria-label="전날">‹</button><h2 id="rt"></h2><button id="rn" aria-label="다음 날">›</button><button id="rtd">오늘</button><input type="date" id="rd" aria-label="날짜 고르기" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px"><button class="add" id="rad">＋ 예약하기</button>
+  <section class="card" id="vRoom" hidden><div class="bar"><button id="rp" aria-label="전날">‹</button><h2 id="rt"></h2><button id="rn" aria-label="다음 날">›</button><button id="rtd">오늘</button><input type="date" id="rd" aria-label="날짜 고르기" style="border:1px solid var(--line);border-radius:8px;padding:5px 8px"><button class="add" id="rad">＋ 예약하기</button><button id="radm">＋ 여러 날 예약</button>
     <span class="fr">빈 곳 찾기 <select id="fa" aria-label="빈 곳 찾기 시작"></select>~<select id="fz" aria-label="빈 곳 찾기 끝"></select></span></div>
     <p class="note" id="rinfo" style="margin:0 16px 8px"></p><div class="rg" id="rg"></div>
     <p class="note lg" style="margin:8px 16px 12px"><i class="sw fx"></i>교육과정 고정 수업 <i class="sw bk"></i>예약 · 교실 이름이나 칸을 누르면 그 교실의 하루를 보고 교시를 골라 예약 · 여러 교실이나 시간을 직접 정하려면 ＋ 예약하기</p></section>
@@ -176,6 +183,18 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 </main></div>
 <div class="toast" id="ts" role="status" hidden></div>
 <dialog id="adlg"><form method="dialog"><div class="dh"><img alt="" id="alogo"><h3 id="at"></h3></div><ul class="ad" id="ab"></ul><div class="bt"><button class="ok">닫기</button></div></form></dialog>
+<div id="undo" role="status" hidden><span id="unt"></span><button type="button" id="unb">되돌리기</button><i id="unc"></i></div>
+<dialog id="mdlg"><form method="dialog" id="mf"><div class="dh"><img alt="" id="mlogo"><h3>여러 날 한꺼번에 예약</h3></div>
+<div class="mcol"><div><label for="md">날짜 (시트에서 복사해 붙여 넣기)</label><textarea id="md" placeholder="예) 3/24&#10;3/31&#10;4.28.&#10;2026. 12. 14(월)"></textarea>
+<p class="note" style="margin:4px 0 0">연도 없는 날짜는 <b id="myt"></b>로 봄 (3~12월은 그해, 1~2월은 다음 해)<input type="hidden" id="my"></p></div>
+<div><label>교실</label><div class="rk" id="mrk" style="grid-template-columns:repeat(3,1fr)"></div></div></div>
+<label>시간</label><div class="qb"><select id="mg" aria-label="학년군"><option value="1~3">1~3학년 시정</option><option value="4~6" selected>4~6학년 시정</option></select><span id="mq"></span><span style="margin-left:6px">또는</span><select id="ms" aria-label="시작"></select>~<select id="me" aria-label="끝"></select></div>
+<label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="msplit" style="width:auto"> 교시마다 따로 저장 (교시별로 반이 다를 때)</label>
+<div class="mper" id="mper" hidden></div>
+<div class="two"><div><label for="mw">사용 (반·용도)</label><input id="mw" placeholder="예: 1학년 1인1악기 칼림바"></div><div><label for="mn">입력하는 사람</label><input id="mn" placeholder="이름, 입력기록에 남음"></div></div>
+<p class="msum" id="msum"></p><div class="mpv" id="mpv"></div>
+<p class="note" id="mer" role="alert" style="color:#9c2b22;font-weight:600"></p>
+<div class="bt"><button type="button" id="mcx" class="ok" style="background:#fff;color:inherit;border-color:var(--line)">닫기</button><button type="button" class="ok" style="margin-left:0" id="msv">예약</button></div></form></dialog>
 <dialog id="bdlg"><form method="dialog" id="bf"><div class="dh"><img alt="" id="blogo"><h3 id="bt">특별실 예약</h3></div>
 <div id="bview" hidden><p id="bvt" style="white-space:pre-line;margin:0"></p></div>
 <div id="bedit"><label>교실 (여러 곳 가능)</label><div class="rk" id="brk"></div>
@@ -184,7 +203,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 <label for="bw">사용 (반·용도)</label><input id="bw" placeholder="예: 4-1 과학 실험, 학년 협의회">
 <label for="bn">입력하는 사람</label><input id="bn" placeholder="이름, 입력기록에 남음"></div>
 <p class="note" id="ber" role="alert" style="color:#9c2b22;font-weight:600"></p>
-<div class="bt"><button type="button" class="dl" id="bdel" hidden>예약 취소</button><button type="button" id="bcx" class="ok" style="background:#fff;color:inherit;border-color:var(--line)">닫기</button><button type="button" class="ok" style="margin-left:0" id="bsv">예약</button></div></form></dialog>
+<div class="bt"><button type="button" class="dl" id="bdel" hidden>예약 취소</button><button type="button" class="dl" id="bdelg" hidden>같이 넣은 예약 모두 취소</button><button type="button" id="bcx" class="ok" style="background:#fff;color:inherit;border-color:var(--line)">닫기</button><button type="button" class="ok" style="margin-left:0" id="bsv">예약</button></div></form></dialog>
 <dialog id="rdlg"><form method="dialog" id="rf"><div class="dh"><img alt="" id="rlogo"><h3 id="rtt"></h3></div>
 <div class="sub2"><span>빈 교시를 눌러 고르세요 (여러 개 가능)</span><select id="rgp" aria-label="시정"><option value="1~3">1~3학년 시정</option><option value="4~6">4~6학년 시정</option></select></div>
 <div class="pl" id="rpl"></div>
@@ -289,7 +308,7 @@ function msg(t){$('ts').textContent=t;$('ts').hidden=false;clearTimeout(msg.h);m
 function stat(t){$('st').textContent=t;if(/못했/.test(t)&&OV){$('ov').querySelector('p').textContent=t;setTimeout(ovOff,1800)}}
 // 첫 화면 교표: 이 PC에 남은 내용이 있으면 0.3초, 없으면 일정이 들어올 때까지 (길어도 8초)
 let OV=1;const OV0=performance.now();function ovOff(){if(!OV)return;OV=0;$('ov').classList.add('out');setTimeout(()=>$('ov').remove(),400)}
-setTimeout(ovOff,8000);{const src=document.querySelector('#ov img').src;$('dlogo').src=src;$('blogo').src=src;$('alogo').src=src;$('rlogo').src=src;document.querySelector('#svg img').src=src}
+setTimeout(ovOff,8000);{const src=document.querySelector('#ov img').src;$('dlogo').src=src;$('blogo').src=src;$('mlogo').src=src;$('alogo').src=src;$('rlogo').src=src;document.querySelector('#svg img').src=src}
 // 저장 중 알림 (저장이 끝나지 않은 일정이 있는 동안)
 function svUI(){const p=PEND.filter(q=>!q.t);$('svg').hidden=!p.length;if(p.length)$('svt').textContent=(p.every(q=>q.op.action==='delete')?'지우는 중…':'시트에 저장하는 중…')+(p.length>1?' ('+p.length+'건)':'')}
 // 더 새 내용일 때만 바꿈. 화면에 달라진 것이 있으면 true
@@ -424,12 +443,12 @@ function bq(){const g=$('bg').value,L=BK.bells.filter(b=>b.g===g);$('bq').innerH
 $('bg').onchange=()=>{bsel=[];bq()};
 $('bq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=bsel.indexOf(b.dataset.p);i<0?bsel.push(b.dataset.p):bsel.splice(i,1);const L=[...$('bq').children].filter(x=>bsel.includes(x.dataset.p));if(L.length){$('bs').value=L.map(x=>x.dataset.s).sort()[0];$('be').value=L.map(x=>x.dataset.e).sort().pop()}bq();bchk()};
 $('ball').onclick=()=>{$('bs').value='09:00';$('be').value='14:30';bsel=[];bq();bchk()};
-function bopen(rooms,s,e){if(!BK)return;bcur=null;bsel=[];$('bt').textContent='특별실 예약';$('bview').hidden=true;$('bedit').hidden=false;$('bdel').hidden=true;$('bsv').hidden=false;$('bcx').textContent='취소';
+function bopen(rooms,s,e){if(!BK)return;$('bdelg').hidden=true;bcur=null;bsel=[];$('bt').textContent='특별실 예약';$('bview').hidden=true;$('bedit').hidden=false;$('bdel').hidden=true;$('bsv').hidden=false;$('bcx').textContent='취소';
  $('brk').innerHTML=BK.rooms.map(r=>`<label><input type="checkbox" value="${esc(r.n)}"${rooms.includes(r.n)?' checked':''}>${esc(r.n)}</label>`).join('');$('bd').value=rday;opts($('bs'),s);opts($('be'),e);$('bw').value='';$('bn').value=store();bq();bchk();$('bdlg').showModal();$('bw').focus()}
 function bform(){return{d:$('bd').value,rooms:[...$('brk').querySelectorAll('input:checked')].map(x=>x.value),s:$('bs').value,e:$('be').value,who:$('bw').value.trim()}}
 function bchk(){const f=bform();let t='';if(f.d&&f.rooms.length&&f.e>f.s){const h=used(f.d).filter(u=>f.rooms.includes(u.room)&&u.s<f.e&&f.s<u.e);if(h.length)t='겹침: '+h.slice(0,3).map(u=>u.room+' '+u.s+'~'+u.e+' '+u.who).join(', ')}else if(f.e&&f.s&&f.e<=f.s)t='끝 시각이 시작보다 빠릅니다.';$('ber').textContent=t;$('bsv').disabled=!!t;$('bsv').style.opacity=t?.45:'';return t}
 ['bd','bs','be'].forEach(k=>$(k).onchange=bchk);$('brk').onchange=bchk;$('bcx').onclick=()=>$('bdlg').close();$('bf').onsubmit=e=>e.preventDefault();
-function bview(id){const x=BK.items.concat(BPEND).find(v=>v.id===id);if(!x)return;bcur=x;$('bt').textContent='예약 내용';$('bview').hidden=false;$('bedit').hidden=true;$('bsv').hidden=true;$('bdel').hidden=!!x.pend;$('bcx').textContent='닫기';$('ber').textContent='';
+function bview(id){const x=BK.items.concat(BPEND).find(v=>v.id===id);if(!x)return;bcur=x;$('bt').textContent='예약 내용';$('bview').hidden=false;$('bedit').hidden=true;$('bsv').hidden=true;$('bdel').hidden=!!x.pend;$('bdelg').hidden=!x.g||!!x.pend;$('bdelg').textContent='같이 넣은 예약 모두 취소';delete $('bdelg').dataset.sure;$('bcx').textContent='닫기';$('ber').textContent='';
  $('bvt').textContent=`${x.d} ${x.s}~${x.e}\n교실: ${x.rooms.join(', ')}\n사용: ${x.who}\n입력: ${x.by||''}`;$('bdlg').showModal()}
 async function bsend(op,ok){op.kind='b';op.name=store();$('svg').hidden=false;$('svt').textContent=op.action==='delete'?'예약 취소하는 중…':'예약을 저장하는 중…';
  try{const r=await call('save',op);msg(ok);await bload(true)}catch(x){msg('저장하지 못했습니다. '+String(x.message||x).replace(/^(Exception|Error):\s*/,''));await bload(true)}finally{BPEND=[];rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}}
@@ -446,5 +465,45 @@ async function always(k){$('at').textContent=k==='guide'?'생활지도 중점':'
   const a=AD[k]||[];$('ab').innerHTML=a.length?a.map(l=>'<li>'+hl(l).replace(/(https?:\/\/[^\s<]+)/g,'<a href="$1" target="_blank">$1</a>')+'</li>').join(''):'<li>등록된 내용이 없습니다.</li>'}
  catch(x){$('ab').innerHTML='<li>불러오지 못했습니다. 일일계획 화면에서 확인해 주세요.</li>'}}
 $('lg1').onclick=()=>always('guide');$('lg2').onclick=()=>always('always');
+/* ── 여러 날 한꺼번에 예약 ── 날짜를 붙여 넣고 교실·시간·사용을 고르면, 날짜마다 겹침을 미리 보여 주고 되는 날만 한 번에 저장 */
+let MB=null,MBK='',msel=[],mt=0;
+function mY(){const d=D(rday);return d.getMonth()>=2?d.getFullYear():d.getFullYear()-1}
+function mdates(){const Y=+$('my').value,out=[],seen=new Set();$('md').value.split(/\n/).forEach(l=>{const t=l.trim();if(!t)return;
+  const x=/(^|[\s\t,])(X|x|×|✕)(?=$|[\s\t,])/.test(t.replace(/\(\D\)/g,''));
+  const re=/(20\d\d)\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})|(\d{1,2})\s*[.\/월]\s*(\d{1,2})(?!\d)/g;let m;
+  while((m=re.exec(t))){const mo=+(m[2]||m[4]),da=+(m[3]||m[5]),y=m[1]?+m[1]:(mo>=3?Y:Y+1);if(mo<1||mo>12||da<1||da>31)continue;const d=y+'-'+p(mo)+'-'+p(da);if(seen.has(d))continue;seen.add(d);out.push({d,x})}});
+ return out.sort((a,b)=>a.d<b.d?-1:1)}
+function mbells(){return BK.bells.filter(b=>b.g===$('mg').value).sort((a,b)=>a.s<b.s?-1:1)}
+function mlist(){const rooms=[...$('mrk').querySelectorAll('input:checked')].map(x=>x.value),base=$('mw').value.trim(),L=[];
+ const per=$('msplit').checked?mbells().filter(b=>msel.includes(b.p)):null;
+ mdates().forEach(({d,x})=>{if(per)per.forEach(b=>{const v=(($('mper').querySelector(`[data-p="${b.p}"]`)||{}).value||'').trim();L.push({d,x,rooms,s:b.s,e:b.e,who:(base+' '+v).trim(),p:b.p})});else L.push({d,x,rooms,s:$('ms').value,e:$('me').value,who:base})});return L}
+function mstat(L){const mine=[];return L.map(it=>{let st='ok',why='예약 가능';const w=D(it.d).getDay();
+ if(it.x){st='sk';why='X 표시 — 뺌'}else if(!(w%6)){st='sk';why='주말 — 뺌'}else if(!school(it.d)){st='sk';why='수업일 아님 — 뺌'}else if(!it.rooms.length||!it.who||!(it.e>it.s)){st='no';why='교실·시간·사용을 채워 주세요'}
+ else{const its=(MB?MB.items:BK.items).filter(v=>v.d===it.d).concat(mine.filter(v=>v.d===it.d)),busy=fixed(it.d).concat(...its.map(v=>v.rooms.map(r=>({room:r,s:v.s,e:v.e,who:v.who})))),h=busy.find(b=>it.rooms.includes(b.room)&&b.s<it.e&&it.s<b.e);
+  if(h){st='no';why='겹침: '+h.room+' '+h.s+'~'+h.e+' '+h.who}else mine.push(it)}return{...it,st,why}})}
+async function mload(L){if(!L.length)return;const a=L[0].d,z=L[L.length-1].d,k=a+'~'+z;if(MBK===k)return;try{const j=await (await fetch(API+'?api=book&from='+a+'&to='+z,{credentials:'omit',cache:'no-store'})).json();if(!j.error){MB=j;MBK=k;mdraw()}}catch(x){}}
+function mdraw(){const L=mlist(),S=mstat(L),ok=S.filter(x=>x.st==='ok');
+ $('mpv').innerHTML=S.length?'<table>'+S.map(x=>{const d=D(x.d);return `<tr><td>${d.getMonth()+1}.${d.getDate()}.(${W[d.getDay()]})</td><td>${esc(x.s)}~${esc(x.e)}</td><td>${esc(x.who)}</td><td class="${x.st}">${esc(x.why)}</td></tr>`}).join('')+'</table>':'<p class="note" style="margin:8px">날짜를 붙여 넣으면 여기에 미리 보기가 나옵니다.</p>';
+ const no=S.filter(x=>x.st==='no').length,sk=S.filter(x=>x.st==='sk').length;$('msum').textContent=S.length?`날짜 ${mdates().length}일 · 예약 ${ok.length}건${no?' · 안 되는 것 '+no+'건':''}${sk?' · 뺀 것 '+sk+'건':''}${MB?'':' (겹침 확인 중…)'}`:'';
+ $('msv').textContent=ok.length?ok.length+'건 예약':'예약';$('msv').disabled=!ok.length;$('msv').style.opacity=ok.length?'':.45;clearTimeout(mt);mt=setTimeout(()=>mload(L.filter(x=>!x.x)),400)}
+function mq(){$('mq').innerHTML=mbells().map(b=>`<button type="button" data-p="${esc(b.p)}" class="${msel.includes(b.p)?'on':''}">${esc(b.p)}${/^\d$/.test(b.p)?'교시':''}</button>`).join(' ');
+ const L=mbells().filter(b=>msel.includes(b.p));if(L.length){$('ms').value=L[0].s;$('me').value=L[L.length-1].e}
+ $('mper').hidden=!$('msplit').checked;if($('msplit').checked){const old={};$('mper').querySelectorAll('input').forEach(i=>old[i.dataset.p]=i.value);$('mper').innerHTML=L.length?L.map(b=>`<label>${esc(b.p)}${/^\d$/.test(b.p)?'교시':''}<input data-p="${esc(b.p)}" value="${esc(old[b.p]||'')}" placeholder="예: 1-${esc(b.p)}"></label>`).join(''):'<p class="note" style="margin:0">위에서 교시를 먼저 고르세요.</p>'}}
+$('radm').onclick=()=>{if(!BK)return;msel=[];MB=null;MBK='';const y=year()||2027;$('my').value=y;$('myt').textContent=y+'학년도';
+ $('mrk').innerHTML=BK.rooms.map(r=>`<label><input type="checkbox" value="${esc(r.n)}">${esc(r.n)}</label>`).join('');opts($('ms'),'09:00');opts($('me'),'09:40');$('md').value='';$('mw').value='';$('mn').value=store();$('msplit').checked=false;$('mer').textContent='';
+ try{$('mg').value=localStorage.getItem('bgrp')||'4~6'}catch(x){}mq();mdraw();$('mdlg').showModal();$('md').focus()};
+$('mq').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=msel.indexOf(b.dataset.p);i<0?msel.push(b.dataset.p):msel.splice(i,1);mq();mdraw()};
+$('mg').onchange=()=>{msel=[];mq();mdraw()};$('msplit').onchange=()=>{mq();mdraw()};$('ms').onchange=$('me').onchange=()=>{msel=[];mq();mdraw()};
+['md','mw'].forEach(k=>$(k).oninput=$(k).onchange=mdraw);$('mrk').onchange=mdraw;$('mper').oninput=mdraw;$('mcx').onclick=()=>$('mdlg').close();$('mf').onsubmit=e=>e.preventDefault();
+$('msv').onclick=async()=>{const ok=mstat(mlist()).filter(x=>x.st==='ok');if(!ok.length)return;store($('mn').value.trim());$('mdlg').close();$('svg').hidden=false;$('svt').textContent='여러 날 예약을 저장하는 중… ('+ok.length+'건)';
+ try{const r=await call('save',{kind:'b',action:'bulk',name:store(),list:ok.map(x=>({d:x.d,rooms:x.rooms,s:x.s,e:x.e,who:x.who}))});rday=ok[0].d;if(r.n)undo(r.n+'건 예약했습니다.'+(r.skip&&r.skip.length?' (겹친 '+r.skip.length+'건 뺌)':''),r.g);else msg('겹쳐서 저장한 예약이 없습니다.')}
+ catch(x){msg('저장하지 못했습니다. '+String(x.message||x).replace(/^(Exception|Error):\s*/,''))}finally{await bload(true);rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}};
+$('bdelg').onclick=()=>{const b=$('bdelg');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 모두 취소';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent='같이 넣은 예약 모두 취소'}},3000);return}delete b.dataset.sure;
+ const g=bcur.g;$('bdlg').close();BK.items=BK.items.filter(v=>v.g!==g);rdraw();bsend({action:'deleteGroup',g},'같이 넣은 예약을 모두 취소했습니다.')};
+/* 방금 넣은 여러 날 예약 되돌리기: 저장 직후 5초 동안 알림에 [되돌리기] */
+let UT=0;
+function undo(text,g){clearInterval(UT);const u=$('undo');$('ts').hidden=true;$('unt').textContent=text;let n=5;$('unc').textContent=n+'초';u.hidden=false;
+ UT=setInterval(()=>{n--;$('unc').textContent=n+'초';if(n<=0){clearInterval(UT);u.hidden=true}},1000);
+ $('unb').onclick=()=>{clearInterval(UT);u.hidden=true;BK.items=BK.items.filter(v=>v.g!==g);rdraw();bsend({action:'deleteGroup',g},'방금 넣은 예약을 되돌렸습니다.')}}
 recall();show();
 </script></body></html>
