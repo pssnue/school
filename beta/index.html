@@ -144,6 +144,7 @@ dialog input{width:100%;border:1px solid #bcc7c1;border-radius:7px;padding:8px 1
 .tt th{width:54px;background:#f8f9fa;font-weight:700}.tt th small{display:block;font-size:10.5px;color:#8a979f;font-weight:500}
 .tt td b{display:block;font-weight:700}
 .trm{display:inline-block;white-space:nowrap;letter-spacing:-.3px;font-size:10.5px;background:#eceeed;border:1px solid #d4d9d6;color:#4a5651;border-radius:4px;padding:0 3px;margin:1px}
+.vd{display:block;font-size:11.5px;font-weight:600;color:#8a979f}
 .wkn{align-self:end;justify-self:start;padding:0 8px 7px;font-size:12px;font-weight:600;color:#8a979f;pointer-events:none;z-index:1;white-space:nowrap}
 .num .mo{font-size:12px;color:#1f3a5f;margin-right:3px}
 #mt{white-space:nowrap}.cal .bar{flex-wrap:wrap;row-gap:8px}.cal .bar>button,.cal .seg button{white-space:nowrap}.cal .lg{white-space:nowrap}
@@ -355,7 +356,10 @@ function day(){
  $('items').innerHTML=it.length?it.map(i=>`<button class="it${i.pend===1?' pend':''}" data-id="${i.id}" title="눌러서 고치기"><span class="wh w${({교사:1,학생:2,전체:3})[i.w]}">${i.w}</span><span class="tm">${esc(i.h)}</span><span><span class="ti">${esc(i.t)}</span>${i.pend===1?'<em class="pd">저장 중</em>':''}<br><span class="de">${dropTime(lines(i.b),i.h).map(l=>(NEWIT.test(l)?'':'· ')+hl(l)).concat(i.note?['<b>'+hl(i.note)+'</b>']:[]).join('\n')}</span></span></button>`).join(''):'<p class="mt">'+(x||!MEM[sel.slice(0,7)]?(x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'이 날은 등록된 안내가 없습니다.':'불러오는 중…'):'이 날은 아직 일일계획이 없습니다.')+'</p>';
  $('trip').innerHTML=x&&x.trip.length?x.trip.map(t=>'<p class="mt">'+esc(t)+'</p>').join(''):'<p class="mt">등록된 출장이 없습니다.</p>';
  const vl=x?[['녹색',x.green],['준비물실',x.prep],['책누리',x.book&&fmt2(x.book)],[x.label,x.ijak&&fmt2(x.ijak)],['이작전',x.ijak2&&fmt2(x.ijak2)]].filter(v=>v[1]&&v[1].replace(/[\/\s]/g,'')):[];function fmt2(t){if(!/\//.test(t))return t;const a=t.split(/\s*[\/\n]\s*/).map(v=>v.trim()).filter(Boolean),q=[];for(let k=0;k<a.length;k++)q.push(/^\d/.test(a[k])&&a[k+1]&&!/^\d/.test(a[k+1])?a[k]+' '+a[++k]:a[k]);return q.join('\n')}
- meal1();$('vol').innerHTML=vl.length?vl.map(v=>`<dt>${esc(v[0])}</dt><dd>${esc(v[1])}</dd>`).join(''):'<dd>등록된 명단이 없습니다.</dd>';
+ // 아여발은 하루지만 그 주 내내 '이번 주 아여발'로 보여 줌 (그 주 일~토 날짜 탭 중 J2가 아여발인 날의 명단)
+ {const a0=add(sel,-D(sel).getDay());for(let i=0;i<7;i++){const k=add(a0,i),z=DAYS[k];if(k!==sel&&z&&/아여발/.test(z.label||'')&&z.ijak&&z.ijak.replace(/[\/\s]/g,'')){const w=D(k);vl.push(['아여발',fmt2(z.ijak),(w.getMonth()+1)+'.'+w.getDate()+'.('+W[w.getDay()]+') 발표']);break}}}
+ $('vh').textContent=lab+(vl.some(v=>/아여발/.test(v[0]))?' 봉사·아여발·이작전':' 봉사·이작전');
+ meal1();$('vol').innerHTML=vl.length?vl.map(v=>`<dt>${esc(v[0])}${v[2]?'<small class="vd">'+esc(v[2])+'</small>':''}</dt><dd>${esc(v[1])}</dd>`).join(''):'<dd>등록된 명단이 없습니다.</dd>';
  const up=EV.filter(e=>e.s>sel).sort((a,b)=>a.s<b.s?-1:1),ks=[...new Set(up.map(e=>e.s))].slice(0,4);
  $('next').innerHTML=ks.length?ks.map(k=>`<div class="nt"><b>${k.slice(0,4)!==sel.slice(0,4)?'<small>'+k.slice(0,4)+'.</small>':''}${+k.slice(5,7)}.${+k.slice(8)}.(${W[D(k).getDay()]})</b><span>${up.filter(e=>e.s===k).map(e=>(e.h?'<mark>'+esc(e.h)+'</mark> ':'')+hl(e.t)).join('\n')}</span></div>`).join(''):'<p class="mt">다가오는 일정이 없습니다.</p>'}
 function nextYm(m,n){const d=D(m+'-01');d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)}
