@@ -197,7 +197,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 <div id="fgive" hidden><label for="fw">넘겨받는 반·용도</label><input id="fw" placeholder="예: 5-1 체육"></div>
 <div id="fmove" hidden><label for="fm2">옮길 시간 (같은 날 같은 교실 빈 교시)</label><select id="fm2"></select></div>
 <div id="fswap" hidden><label for="fo">바꿀 상대 (같은 날 같은 교실 고정 수업)</label><select id="fo"></select></div>
-<div class="two"><div><label for="fwith">협의한 선생님 (꼭 적기)</label><input id="fwith" placeholder="예: 4-3 담임 김○○"></div><div><label for="fn2">입력하는 사람</label><input id="fn2" placeholder="이름, 입력기록에 남음"></div></div>
+<div class="two"><div><label for="fwith" id="fwl">협의한 선생님 (꼭 적기)</label><input id="fwith" placeholder="예: 4-3 담임 김○○"></div><div><label for="fn2">입력하는 사람</label><input id="fn2" placeholder="이름, 입력기록에 남음"></div></div>
 <p class="note" id="fer" role="alert" style="color:#9c2b22;font-weight:600"></p>
 <div class="bt"><button type="button" class="dl" id="fback" hidden>원래대로 되돌리기</button><button type="button" id="fcx" class="ok" style="background:#fff;color:inherit;border-color:var(--line)">닫기</button><button type="button" class="ok" style="margin-left:0" id="fsv">바꾸기</button></div></form></dialog>
 <dialog id="mdlg"><form method="dialog" id="mf"><div class="dh"><img alt="" id="mlogo"><h3>여러 날 한꺼번에 예약</h3></div>
@@ -424,7 +424,7 @@ function rdraw(){const d=D(rday);$('rt').textContent=(d.getMonth()+1)+'월 '+d.g
  let h='<div class="rh" style="border-left:0"></div>'+BK.rooms.map(r=>`<div class="rh ${fs?free(r.n)?'free':'full':''}" data-r="${esc(r.n)}" title="${esc((r.at?r.at+' · ':'')+'눌러서 이 교실 예약')}">${esc(r.n)}</div>`).join('');
  let ax='';for(let t=T0+20;t<T1;t+=30)ax+=`<span style="top:${(t-T0)*PX}px">${hh(t)}</span>`;
  h+=`<div class="ax" style="height:${H}px">${ax}</div>`;
- BK.rooms.forEach(r=>{h+=`<div class="rc ${fs&&free(r.n)?'free':''}" data-r="${esc(r.n)}" style="height:${H}px;background-position:0 ${20*PX}px">`+fixedEx(rday).filter(x=>x.room===r.n).map(x=>{const a=Math.max(mi(x.s),T0),b=Math.min(mi(x.e),T1);return b>a?`<div class="rb fx ex" data-g="${esc(x.g)}" style="top:${(a-T0)*PX}px;height:${(b-a)*PX-2}px" title="${esc(x.s+'~'+x.e+' '+x.cls+' 고정 수업 — 이 날만 바꿈 (협의: '+x.with+')')}"><span class="rn">${esc(x.cls)}</span><span class="rt">${esc(x.s)}~${esc(x.e)}</span></div>`:''}).join('')+U.filter(u=>u.room===r.n).map(u=>{const a=Math.max(mi(u.s),T0),b=Math.min(mi(u.e),T1);if(b<=a)return'';const hit=fs&&u.s<fz&&fa<u.e;
+ BK.rooms.forEach(r=>{h+=`<div class="rc ${fs&&free(r.n)?'free':''}" data-r="${esc(r.n)}" style="height:${H}px;background-position:0 ${20*PX}px">`+fixedEx(rday).filter(x=>x.room===r.n).map(x=>{const a=Math.max(mi(x.s),T0),b=Math.min(mi(x.e),T1);return b>a?`<div class="rb fx ex" data-g="${esc(x.g)}" style="top:${(a-T0)*PX}px;height:${(b-a)*PX-2}px" title="${esc(x.s+'~'+x.e+' '+x.cls+' 고정 수업 — 이 날만 바꿈'+(x.with?' (협의: '+x.with+')':''))}"><span class="rn">${esc(x.cls)}</span><span class="rt">${esc(x.s)}~${esc(x.e)}</span></div>`:''}).join('')+U.filter(u=>u.room===r.n).map(u=>{const a=Math.max(mi(u.s),T0),b=Math.min(mi(u.e),T1);if(b<=a)return'';const hit=fs&&u.s<fz&&fa<u.e;
   return `<div class="rb ${u.fx?'fx':'bk'}${u.x&&u.x.pend?' pend':''}${hit?' hit':''}" ${u.id?`data-id="${esc(u.id)}"`:''}${u.fx?` data-fx="${esc(JSON.stringify({room:u.room,s:u.s,e:u.e,cls:u.cls}))}"`:''} style="top:${(a-T0)*PX}px;height:${(b-a)*PX-2}px" title="${esc(u.s+'~'+u.e+' '+u.who+(u.by?' · '+u.by:''))}"><span class="rn">${esc(u.who)}</span><span class="rt">${esc(u.s)}~${esc(u.e)}</span></div>`}).join('')+'</div>'});
  $('rg').innerHTML=h}
 $('rg').onclick=e=>{if(DRG.skip){DRG.skip=0;return}const b=e.target.closest('.rb');if(b&&b.dataset.id){bview(b.dataset.id);return}if(b&&b.dataset.fx){fopen(JSON.parse(b.dataset.fx));return}if(b&&b.dataset.g){fview(b.dataset.g);return}const c=e.target.closest('[data-r]');if(!c)return;let t='';if(c.classList.contains('rc')){const y=e.clientY-c.getBoundingClientRect().top;t=hh(T0+Math.floor(y/PX))}ropen(c.dataset.r,t)};
@@ -525,7 +525,7 @@ function undo(text,g){clearInterval(UT);const u=$('undo');$('ts').hidden=true;$(
 /* ── 고정 수업을 그날만 바꾸기 (협의한 선생님 이름 필수, 기록은 '고정 변경' 탭) ── */
 let FA=null;
 function fdl(x){const d=D(rday);return (d.getMonth()+1)+'월 '+d.getDate()+'일('+W[d.getDay()]+') '+x.s+'~'+x.e}
-function fmode(){const m=rv('fmode');$('fgive').hidden=m!=='give';$('fswap').hidden=m!=='swap';$('fmove').hidden=m!=='move';$('fer').textContent=''}
+function fmode(){const m=rv('fmode');$('fgive').hidden=m!=='give';$('fswap').hidden=m!=='swap';$('fmove').hidden=m!=='move';const nd=m==='give'||m==='swap';$('fwl').textContent=nd?'협의한 선생님 (꼭 적기)':'협의한 선생님 (있으면)';$('fwith').placeholder=nd?'예: 4-3 담임 김○○':'우리 반 일이면 비워 둠';$('fer').textContent=''}
 function fopen(a){if(!BK)return;FA=a;$('ft2').textContent=a.room+' · '+a.cls+' 고정 수업';$('fsub').textContent=fdl(a)+' — 이 날만 바꾸고, 다음 주부터는 원래대로입니다.';
  $('ff').hidden=false;document.querySelector('.fm').hidden=false;$('fback').hidden=true;$('fsv').hidden=false;['fwith','fn2'].forEach(k=>$(k).closest('.two').hidden=false);
  rs('fmode','empty');$('fw').value='';$('fwith').value='';$('fn2').value=store();
@@ -543,7 +543,8 @@ $('fsv').onclick=async()=>{const m=rv('fmode'),w=$('fwith').value.trim(),who=$('
  if(m==='give'&&!who){$('fer').textContent='넘겨받는 반이나 용도를 적어 주세요.';$('fw').focus();return}
  if(m==='swap'&&!b){$('fer').textContent='서로 바꿀 고정 수업을 골라 주세요.';return}
  if(m==='move'&&!to){$('fer').textContent='옮길 시간을 골라 주세요.';return}
- if(!w){$('fer').textContent='협의한 선생님을 적어 주세요.';$('fwith').focus();return}
+ if(!w&&(m==='give'||m==='swap')){$('fer').textContent='다른 반과 관련된 변경이라 협의한 선생님을 적어 주세요.';$('fwith').focus();return}
+ if(!w&&!$('fn2').value.trim()){$('fer').textContent='입력하는 사람 이름을 적어 주세요. (입력기록에 남음)';$('fn2').focus();return}
  store($('fn2').value.trim());$('fdlg').close();const a=FA,d=rday;
  BK.ex=(BK.ex||[]).concat([a].concat(b?[b]:[]).map(x=>({d,room:x.room,s:x.s,e:x.e,cls:x.cls,with:w,g:'p'})));
  BPEND=m==='move'?[{d,rooms:[a.room],s:to.s,e:to.e,who:a.cls+' (옮김)',id:'p1',pend:1}]:m==='give'?[{d,rooms:[a.room],s:a.s,e:a.e,who:who+' (협의: '+w+')',id:'p1',pend:1}]:b?[{d,rooms:[b.room],s:b.s,e:b.e,who:a.cls+' (바꿈)',id:'p1',pend:1},{d,rooms:[a.room],s:a.s,e:a.e,who:b.cls+' (바꿈)',id:'p2',pend:1}]:[];rdraw();
@@ -578,7 +579,7 @@ document.addEventListener('pointerup',e=>{if(!DRG.a)return;const a=DRG.a,on=DRG.
  if(!T||!T.kind)return;if(T.kind==='no'){msg(T.why+'.');return}
  fopen(a);if(T.kind==='sw'){rs('fmode','swap');const O=$('fo')._o||[],i=O.findIndex(x=>x.s===T.b.s&&x.cls===T.b.cls);if(i>=0)$('fo').value=i}
  else{rs('fmode','move');const M=$('fm2')._o||[],i=M.findIndex(x=>x.s===T.bell.s);if(i>=0)$('fm2').value=i}
- fmode();setTimeout(()=>$('fwith').focus(),50)});
+ fmode();setTimeout(()=>$(rv('fmode')==='swap'?'fwith':($('fn2').value?'fsv':'fn2')).focus(),50)});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&DRG.a){DRG.on=0;DRG.a=null;document.querySelectorAll('.dtg').forEach(x=>x.remove());$('rg').classList.remove('dragging');DRG.el&&DRG.el.classList.remove('drag')}});
 recall();show();
 </script></body></html>
