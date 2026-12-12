@@ -105,6 +105,13 @@ dialog textarea{width:100%;border:1px solid #bcc7c1;border-radius:7px;padding:8p
 button.it{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left}button.it:hover{background:#f6faf8}
 .ev.pend,.it.pend{outline:1.5px dashed #8aa398;outline-offset:-2px;opacity:.75}.pd{font-style:normal;font-size:11.5px;font-weight:700;color:#9a6a00;margin-left:6px}
 .ev.dim{opacity:.18}.ev.hit{box-shadow:0 0 0 2px var(--todayLine)}
+.dense .ev{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mor{display:block;border:0;background:none;color:var(--g);font-weight:700;font-size:12.5px;padding:1px 8px;margin:1px 0;pointer-events:auto;text-align:left}.mor:hover{text-decoration:underline}
+.pop{position:fixed;z-index:50;background:#fff;border-radius:10px;box-shadow:0 10px 32px rgba(0,0,0,.22);padding:8px 6px 10px;max-height:70vh;overflow:auto}
+.pop .ph{display:flex;align-items:center;gap:8px;padding:2px 6px 8px;font-size:14px}.pop .ph span{color:var(--sub);font-size:13px}.pop .px{margin-left:auto;border:0;background:none;font-size:15px;cursor:pointer;color:var(--sub)}
+.pop .ev{white-space:normal;width:calc(100% - 8px)}
+a.ul{color:#1d5fa8;text-decoration:underline;word-break:break-all}
+#dns[aria-pressed=true]{background:var(--g2);color:var(--g)}
 .evs{z-index:1;padding-bottom:8px;pointer-events:none}.evs .ev{pointer-events:auto;width:calc(100% - 8px)}
 .low{display:grid;grid-template-columns:2fr 1fr;gap:16px}
 .it{display:grid;grid-template-columns:44px 52px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
@@ -211,7 +218,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
     <div id="ttb" class="ttb"></div>
     <p class="note" style="margin:6px 16px 14px">보기만 하는 시간표입니다 · <span class="trm">특별실</span> 표시는 교육과정 고정 수업 · 그날그날 바뀐 것은 특별실 예약 탭에서</p></section>
   <section class="card strip" id="strip" hidden></section>
-  <section class="card cal"><div class="bar"><button id="pv" aria-label="이전 달">‹</button><h2 id="mt"></h2><button id="nx" aria-label="다음 달">›</button><button id="td">오늘</button><button id="flw" aria-pressed="false" title="이번 주를 둘째 줄에 두고 다음 달까지 이어서 보기">흐름 보기</button><button class="add" id="ad">＋ 일정 넣기</button><button id="adm" title="매주 반복되는 일정을 여러 날에 한꺼번에 (일일계획)">＋ 여러 날 넣기</button>
+  <section class="card cal"><div class="bar"><button id="pv" aria-label="이전 달">‹</button><h2 id="mt"></h2><button id="nx" aria-label="다음 달">›</button><button id="td">오늘</button><button id="flw" aria-pressed="false" title="이번 주를 둘째 줄에 두고 다음 달까지 이어서 보기">흐름 보기</button><button id="dns" aria-pressed="true" title="일정을 한 줄로 줄이고 많은 날은 '+N개 더'로 접기">간단히</button><button class="add" id="ad">＋ 일정 넣기</button><button id="adm" title="매주 반복되는 일정을 여러 날에 한꺼번에 (일일계획)">＋ 여러 날 넣기</button>
     <div class="seg" id="seg"><button data-m="all" aria-pressed="true">모두</button><button data-m="m" aria-pressed="false">월중 행사</button><button data-m="d" aria-pressed="false">일일계획</button></div>
     <div class="lg"><span><i class="k1"></i>회의·협의</span><span><i class="k2"></i>학생·행사</span><span><i class="k3"></i>제출·마감</span><span><i class="k4"></i>휴일</span><span><b class="lgc">교사</b>일일계획</span></div></div>
     <div class="wk hd"><div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div></div>
@@ -219,7 +226,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
   <div class="low"><section class="card"><div class="hd2"><h2 id="ih"></h2><a id="go" href="https://pssnue.github.io/daily/" hidden>일일계획 화면으로 보기 ›</a></div><div id="items"></div></section>
   <section class="card"><h2>다가오는 일정</h2><div id="next"></div><div class="tr"><h2>출장</h2><div id="trip"></div></div><div class="tr lk"><h2>상시 안내</h2><p style="margin:4px 0"><a id="lg1">생활지도 중점</a> · <a id="lg2">업무 상시 안내</a></p></div><p class="note" style="margin-top:10px">* 학사일정 운영상 변경될 수 있음</p></section></div>
 </main></div>
-<div class="toast" id="ts" role="status" hidden></div>
+<div class="toast" id="ts" role="status" hidden></div><div id="pop" class="pop" hidden></div>
 <dialog id="adlg"><form method="dialog"><div class="dh"><img alt="" id="alogo"><h3 id="at"></h3></div><ul class="ad" id="ab"></ul><div class="bt"><button class="ok">닫기</button></div></form></dialog>
 <div id="undo" role="status" hidden><span id="unt"></span><button type="button" id="unb">되돌리기</button><i id="unc"></i></div>
 <dialog id="fdlg"><form method="dialog" id="ff"><div class="dh"><img alt="" id="flogo"><h3 id="ft2"></h3></div>
@@ -324,6 +331,9 @@ function shown(){const M=EV;if(MODE==='m')return M;const out=[];
 let ym=TODAY.slice(0,7),sel=TODAY,cur=null,ds=iso(new Date(0));
 // ── 일일계획 화면과 같은 규칙 ──
 // 형광펜: 요일 붙은 날짜, ~까지, 시간, 오늘 중
+// 웹 주소는 눌러서 바로 열리게 (나머지 글은 형광펜 규칙 그대로)
+const URLRE=/(https?:\/\/[^\s<>"'()]+[^\s<>"'().,;:!?]|(?:www\.|(?:bit\.ly|tinyurl\.com|forms\.gle|han\.gl|me2\.do|vo\.la|url\.kr|naver\.me|goo\.gl)\/)[^\s<>"'()]+[^\s<>"'().,;:!?])/gi;
+function hlk(t){t=String(t||'');let o='',i=0;t.replace(URLRE,(m,_,p)=>{o+=hl(t.slice(i,p))+'<a class="ul" href="'+esc(/^https?:/i.test(m)?m:'https://'+m)+'" target="_blank" rel="noopener">'+esc(m)+'</a>';i=p+m.length;return m});return o+hl(t.slice(i))}
 function hl(t){return esc(t).replace(/~?\d{1,2}[.\/]\s?\d{1,2}\.?\s?\([월화수목금토일]\)(?:\s?까지)?|~?\d{1,2}[.\/]\s?\d{1,2}\.?\s?까지|~?\d{1,2}:\d{2}(?:\s?~\s?\d{1,2}:\d{2}|~)?(?:\s?까지)?|오늘 중(?:으로)?/g,'<mark>$&</mark>')}
 const NEWIT=/^(\*|※|-|•|·|▶|▷|○|◦|ㆍ|\d+[).]|\(\d+\)|[①-⑳]|[\u2600-\u27bf]|[\ud83c-\ud83e])/;
 // 세부 내용 줄 정리: 글머리표 없이 이어진 줄은 앞줄에 붙이고, *·※·1) 등은 따로
@@ -333,7 +343,7 @@ function dropTime(a,h){const m=String(h||'').match(/^(\d{1,2}:\d{2})/);if(!m||!a
 const WO={전체:1,교사:2,학생:3},tk=h=>{const m=String(h||'').match(/(\d{1,2}):(\d{2})/);return m?m[1]*60+ +m[2]:1e5};
 // 달력 순서: 월중 행사(휴일 → 시간순 → 종일) 다음에 일일계획(전체 → 교사 → 학생, 시간순, 종일은 맨 뒤)
 const ord=(x,y)=>(x.d||0)-(y.d||0)||(x.d?WO[x.w]-WO[y.w]:(kind(y.t)===4)-(kind(x.t)===4))||tk(x.h)-tk(y.h);
-function evb(e,x){if(e.d)return `<button class="ev dy${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="일일계획 · 눌러서 고치기"><i class="w${({교사:1,학생:2,전체:3})[e.w]}">${e.w}</i>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`;return `<button class="ev k${kind(e.t)}${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="${e.ro?'비고 칸의 내용 (시트에서 고침)':'눌러서 고치기'}"${e.ro?' disabled':''}>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`}
+function evb(e,x){if(e.d)return `<button class="ev dy${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="${esc((e.h?e.h+' ':'')+e.t)}&#10;(일일계획 · 눌러서 고치기)"><i class="w${({교사:1,학생:2,전체:3})[e.w]}">${e.w}</i>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`;return `<button class="ev k${kind(e.t)}${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="${esc((e.h?e.h+' ':'')+e.t)}&#10;(${e.ro?'비고 칸의 내용 · 시트에서 고침':'눌러서 고치기'})"${e.ro?' disabled':''}>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`}
 // 달력: 달별 보기(앞뒤 달 날짜·일정은 흐리게) / 흐름 보기(이번 달일 때 지난주를 첫 줄, 이번 주를 둘째 줄에 두고 6주를 이어서). 이번 주 줄은 진하게
 let FLOW=(()=>{try{return localStorage.getItem('flow')==='1'}catch(x){return false}})();
 // 학교교육과정 주차: 학기가 시작한 주부터 누적 (1학기 1주 = 3월 개학 주, 2학기 1주 = 2학기 개학 주, 겨울방학·2월까지 이어 셈). 달은 그 주 목요일 기준
@@ -343,20 +353,30 @@ function wkS(Y){const ix=BK&&+(String(BK.title).match(/20\d{2}/)||[0])[0]===Y&&B
  if(!s2){let d=Y+'-08-01';while(D(d).getDay()!==1)d=add(d,1);s2=add(d,14)}return[mon(s1),mon(s2)]}
 function wkLabel(a){const m=add(a,1),th=D(add(a,4)),y=+m.slice(0,4);for(const Y of [y,y-1]){const[s1,s2]=wkS(Y),nx=wkS(Y+1)[0];if(m>=s1&&m<nx){const n=Math.round((D(m)-D(m>=s2?s2:s1))/6048e5)+1;return (th.getMonth()+1)+'월 '+n+'주'}}return ''}
 function seen(d){const c=document.querySelector('#grid .cell[data-d="'+d+'"]');return !!c&&!c.classList.contains('out')}
+let DENSE=(()=>{try{return localStorage.getItem('dense')!=='0'}catch(x){return true}})();const MAXL=2,MAXD=3;
 function cal(){
  const fl=FLOW&&ym===TODAY.slice(0,7),f=ym+'-01',A=shown();let a=fl?add(TODAY,-D(TODAY).getDay()-7):add(f,-D(f).getDay()),h='',n=0,now=0;
  $('flw').setAttribute('aria-pressed',FLOW);
  if(fl){const z=add(a,41),y1=ym.slice(0,4),y2=z.slice(0,4);$('mt').textContent=ym===z.slice(0,7)?y1+'년 '+(+ym.slice(5,7))+'월':y1+'년 '+(+ym.slice(5,7))+'월 – '+(y2!==y1?y2+'년 ':'')+(+z.slice(5,7))+'월'}
  else $('mt').textContent=ym.slice(0,4)+'년 '+(+ym.slice(5))+'월';
  do{const z=add(a,6),sp=A.filter(e=>e.s<e.e&&e.s<=z&&e.e>=a).sort((x,y)=>(x.d||0)-(y.d||0)||(x.s<y.s?-1:1)),ln=[];let bars='',c='';const isNow=a<=TODAY&&TODAY<=z;if(isNow)now=1;
-  sp.forEach(e=>{const s=e.s<a?a:e.s,t=e.e>z?z:e.e,ci=D(s).getDay()+1,ce=D(t).getDay()+2;let l=ln.findIndex(v=>v<=ci);if(l<0){l=ln.length;ln.push(0)}ln[l]=ce;bars+=evb(e,`grid-row:${l+2};grid-column:${ci}/${ce}`)});
+  const hid={};sp.forEach(e=>{const s=e.s<a?a:e.s,t=e.e>z?z:e.e,ci=D(s).getDay()+1,ce=D(t).getDay()+2;let l=ln.findIndex(v=>v<=ci);if(l<0){if(DENSE&&ln.length>=MAXL){for(let k=s;k<=t;k=add(k,1))if(!e.d||!e.days||e.days.includes(k))(hid[k]=hid[k]||[]).push(e);return}l=ln.length;ln.push(0)}ln[l]=ce;bars+=evb(e,`grid-row:${l+2};grid-column:${ci}/${ce}`)});
   const R=ln.length+2;
   for(let i=0;i<7;i++){const d=add(a,i),o=!fl&&d.slice(0,7)!==ym,nm=fl&&(+d.slice(5,7))%2;c+=`<button class="cell ${o?'out':''} ${nm?'nm':''} ${d===TODAY?'td':''} ${d===sel?'sel':''}" style="grid-column:${i+1}" data-d="${d}" aria-label="${d} 선택" title="한 번: 그날 보기 · 두 번: 일정 넣기"></button>`}
   for(let i=0;i<7;i++){const d=add(a,i),o=!fl&&d.slice(0,7)!==ym,first=fl&&d.slice(8)==='01';c+=`<button class="num ${i?i===6?'sat':'':'sun'}${o?' o':''}" data-n="${d}" title="이 날 안내만 보기" style="grid-column:${i+1}">${first?'<span class="mo">'+(+d.slice(5,7))+'월</span>':''}${+d.slice(8)}${d===TODAY?'<em>오늘</em>':''}</button>`;
-   const es=A.filter(e=>e.s===d&&e.e===d).sort(ord);c+=`<div class="evs${o?' o':''}" style="grid-column:${i+1};grid-row:${R}">${es.map(e=>evb(e)).join('')}</div>`}
+   const es=A.filter(e=>e.s===d&&e.e===d).sort(ord),hb=hid[d]||[],cut=DENSE&&es.length+hb.length>MAXD?(hb.length?Math.max(0,MAXD-1):MAXD-1):es.length,more=es.length-cut+hb.length;
+   c+=`<div class="evs${o?' o':''}" style="grid-column:${i+1};grid-row:${R}">${es.slice(0,cut).map(e=>evb(e)).join('')}${more>0?`<button class="mor" data-more="${d}" title="이 날 일정 모두 보기">+${more}개 더</button>`:''}</div>`}
   {const L=wkLabel(a);if(L)c+=`<div class="wkn" style="grid-column:1;grid-row:1/-1">${L}</div>`}
   h+=`<div class="wk${isNow?' now':''}" style="grid-template-rows:auto ${'auto '.repeat(ln.length)}1fr">${c}${bars}</div>`;a=add(a,7);n++}while(fl?n<6:a.slice(0,7)===ym);
  $('grid').innerHTML=h;$('grid').classList.toggle('hasnow',!!now);find()}
+$('dns').setAttribute('aria-pressed',DENSE);document.body.classList.toggle('dense',DENSE);
+$('dns').onclick=()=>{DENSE=!DENSE;try{localStorage.setItem('dense',DENSE?'1':'0')}catch(x){}$('dns').setAttribute('aria-pressed',DENSE);document.body.classList.toggle('dense',DENSE);cal()};
+// '+N개 더': 그날 일정을 모두 작은 창으로 (누르면 고치기)
+function pop(d,at){const p=$('pop'),A=shown(),es=A.filter(e=>e.s<=d&&d<=e.e).sort((x,y)=>(x.s<x.e?0:1)-(y.s<y.e?0:1)||ord(x,y));
+ p.innerHTML=`<div class="ph"><b>${+d.slice(5,7)}월 ${+d.slice(8)}일(${W[D(d).getDay()]})</b> <span>${es.length}건</span><button class="px" aria-label="닫기">✕</button></div>${es.map(e=>evb(e)).join('')}`;
+ p.hidden=false;const r=at.getBoundingClientRect(),w=Math.min(340,innerWidth-16);p.style.width=w+'px';p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';p.style.top=Math.max(8,Math.min(innerHeight-p.offsetHeight-8,r.top))+'px';pick(d)}
+$('pop').onclick=e=>{if(e.target.closest('.px')){$('pop').hidden=true;return}const b=e.target.closest('.ev');if(b){$('pop').hidden=true;edit(EV.concat(DL).find(x=>x.id==b.dataset.id))}};
+document.addEventListener('mousedown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop'))$('pop').hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('pop').hidden=true});addEventListener('scroll',()=>{$('pop').hidden=true},{passive:true});
 $('flw').onclick=()=>{FLOW=!FLOW;try{localStorage.setItem('flow',FLOW?'1':'0')}catch(x){}if(FLOW){ym=TODAY.slice(0,7)}cal()};
 function day(){
  const d=D(sel),x=DAYS[sel],lab=(d.getMonth()+1)+'월 '+d.getDate()+'일('+W[d.getDay()]+')';
@@ -366,7 +386,7 @@ function day(){
  $('go').hidden=!x;$('go').href=VIEW+'?d='+sel;
  {const r=x&&x.rollSum?`<span>재적 <b>${x.rollSum}</b> <small>(${x.roll.join('·')})</small></span>${x.backSum?`<span>귀국 <b>${x.backSum}</b></span>`:''}${x.all?`<span>총 <b>${x.all}</b></span>`:''}`:'',k=x&&x.care&&x.care.length?`<span>돌봄 <b>${x.care.join('·')}</b></span>`:'',w=x&&x.warn?`<span class="wn">${esc(x.warn)}</span>`:'',e=$('strip'),mh=Object.keys(DAYS).some(k=>k.slice(0,7)===sel.slice(0,7)&&(DAYS[k].rollSum||DAYS[k].warn||(DAYS[k].care&&DAYS[k].care.length)));e.innerHTML=w||r||k?w+(r||k?`<span style="font-weight:700">${lab}</span>`:'')+r+k:`<span style="font-weight:700">${lab}</span><span style="color:var(--sub)">재적·돌봄 정보가 없는 날</span>`;e.hidden=!(w||r||k||mh)}
  const it=DL.filter(v=>v.days.includes(sel)).sort((a,b)=>o[a.w]-o[b.w]||tk(a.h)-tk(b.h));
- $('items').innerHTML=it.length?it.map(i=>`<button class="it${i.pend===1?' pend':''}" data-id="${i.id}" title="눌러서 고치기"><span class="wh w${({교사:1,학생:2,전체:3})[i.w]}">${i.w}</span><span class="tm">${esc(i.h)}</span><span><span class="ti">${esc(i.t)}</span>${i.pend===1?'<em class="pd">저장 중</em>':''}<br><span class="de">${dropTime(lines(i.b),i.h).map(l=>(NEWIT.test(l)?'':'· ')+hl(l)).concat(i.note?['<b>'+hl(i.note)+'</b>']:[]).join('\n')}</span></span></button>`).join(''):'<p class="mt">'+(x||!MEM[sel.slice(0,7)]?(x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'이 날은 등록된 안내가 없습니다.':'불러오는 중…'):'이 날은 아직 일일계획이 없습니다.')+'</p>';
+ $('items').innerHTML=it.length?it.map(i=>`<button class="it${i.pend===1?' pend':''}" data-id="${i.id}" title="눌러서 고치기"><span class="wh w${({교사:1,학생:2,전체:3})[i.w]}">${i.w}</span><span class="tm">${esc(i.h)}</span><span><span class="ti">${esc(i.t)}</span>${i.pend===1?'<em class="pd">저장 중</em>':''}<br><span class="de">${dropTime(lines(i.b),i.h).map(l=>(NEWIT.test(l)?'':'· ')+hlk(l)).concat(i.note?['<b>'+hlk(i.note)+'</b>']:[]).join('\n')}</span></span></button>`).join(''):'<p class="mt">'+(x||!MEM[sel.slice(0,7)]?(x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'이 날은 등록된 안내가 없습니다.':'불러오는 중…'):'이 날은 아직 일일계획이 없습니다.')+'</p>';
  $('trip').innerHTML=x&&x.trip.length?x.trip.map(t=>'<p class="mt">'+esc(t)+'</p>').join(''):'<p class="mt">등록된 출장이 없습니다.</p>';
  const vl=x?[['녹색',x.green],['준비물실',x.prep],['책누리',x.book&&fmt2(x.book)],[x.label,x.ijak&&fmt2(x.ijak)],['이작전',x.ijak2&&fmt2(x.ijak2)]].filter(v=>v[1]&&v[1].replace(/[\/\s]/g,'')):[];function fmt2(t){if(!/\//.test(t))return t;const a=t.split(/\s*[\/\n]\s*/).map(v=>v.trim()).filter(Boolean),q=[];for(let k=0;k<a.length;k++)q.push(/^\d/.test(a[k])&&a[k+1]&&!/^\d/.test(a[k+1])?a[k]+' '+a[++k]:a[k]);return q.join('\n')}
  // 아여발은 하루지만 그 주 내내 '이번 주 아여발'로 보여 줌 (그 주 일~토 날짜 탭 중 J2가 아여발인 날의 명단)
@@ -374,7 +394,7 @@ function day(){
  $('vh').textContent=lab+(vl.some(v=>/아여발/.test(v[0]))?' 봉사·아여발·이작전':' 봉사·이작전');
  meal1();$('vol').innerHTML=vl.length?vl.map(v=>`<dt>${esc(v[0])}${v[2]?'<small class="vd">'+esc(v[2])+'</small>':''}</dt><dd>${esc(v[1])}</dd>`).join(''):'<dd>등록된 명단이 없습니다.</dd>';
  const up=EV.filter(e=>e.s>sel).sort((a,b)=>a.s<b.s?-1:1),ks=[...new Set(up.map(e=>e.s))].slice(0,4);
- $('next').innerHTML=ks.length?ks.map(k=>`<div class="nt"><b>${k.slice(0,4)!==sel.slice(0,4)?'<small>'+k.slice(0,4)+'.</small>':''}${+k.slice(5,7)}.${+k.slice(8)}.(${W[D(k).getDay()]})</b><span>${up.filter(e=>e.s===k).map(e=>(e.h?'<mark>'+esc(e.h)+'</mark> ':'')+hl(e.t)).join('\n')}</span></div>`).join(''):'<p class="mt">다가오는 일정이 없습니다.</p>'}
+ $('next').innerHTML=ks.length?ks.map(k=>`<div class="nt"><b>${k.slice(0,4)!==sel.slice(0,4)?'<small>'+k.slice(0,4)+'.</small>':''}${+k.slice(5,7)}.${+k.slice(8)}.(${W[D(k).getDay()]})</b><span>${up.filter(e=>e.s===k).map(e=>(e.h?'<mark>'+esc(e.h)+'</mark> ':'')+hlk(e.t)).join('\n')}</span></div>`).join(''):'<p class="mt">다가오는 일정이 없습니다.</p>'}
 function nextYm(m,n){const d=D(m+'-01');d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)}
 function go(n){ym=nextYm(ym,n);show()}
 let seq=0,busy=0;
@@ -392,7 +412,7 @@ function stat(t){$('st').textContent=t;if(/못했/.test(t)&&OV){$('ov').querySel
 let OV=1;const OV0=performance.now();function ovOff(){if(!OV)return;OV=0;$('ov').classList.add('out');setTimeout(()=>$('ov').remove(),400)}
 setTimeout(ovOff,8000);{const src=document.querySelector('#ov img').src;$('dlogo').src=src;$('blogo').src=src;$('mlogo').src=src;$('flogo').src=src;$('vlogo').src=src;$('alogo').src=src;$('rlogo').src=src;document.querySelector('#svg img').src=src}
 // 저장 중 알림 (저장이 끝나지 않은 일정이 있는 동안)
-function svUI(){const p=PEND.filter(q=>!q.t);$('svg').hidden=!p.length;if(p.length)$('svt').textContent=(p.every(q=>q.op.action==='delete')?'지우는 중…':'시트에 저장하는 중…')+(p.length>1?' ('+p.length+'건)':'')}
+function svUI(){const p=PEND.filter(q=>!q.t);$('svg').hidden=!p.length;if(p.length){p.forEach(q=>{q.t0=q.t0||Date.now()});const slow=p.some(q=>Date.now()-q.t0>8000);$('svt').textContent=(p.every(q=>q.op.action==='delete')?'지우는 중…':'시트에 저장하는 중…')+(p.length>1?' ('+p.length+'건)':'')+(slow?' 한동안 안 쓴 뒤 첫 저장은 30초쯤 걸릴 수 있습니다':'');if(!slow)setTimeout(svUI,8500)}}
 // 더 새 내용일 때만 바꿈. 화면에 달라진 것이 있으면 true
 function put(r){const t=r.t||Date.now();if(T[r.ym]>t)return false;T[r.ym]=t;keep(r.ym,{...r,t});delete r.t;const n0=PEND.length;PEND=PEND.filter(q=>{if(q.t&&t>q.t)q.wait=q.wait.filter(m=>m!==r.ym);return !q.t||q.wait.length});if(n0===PEND.length&&JSON.stringify(MEM[r.ym])===JSON.stringify(r))return false;MEM[r.ym]=r;build();return true}
 function draw(){cal();day();if(OV&&MEM[ym])setTimeout(ovOff,Math.max(0,300-(performance.now()-OV0)))}
@@ -430,10 +450,10 @@ $('fwf').onclick=()=>{const a=$('fw1').value,z=$('fw2').value,w=+$('fwd').value;
 function chk(){if(many()){const n=fdates().filter(o=>!o.why).length,b=n?'':'넣을 수 있는 날짜가 없습니다.';$('er').textContent=$('fds').value.trim()?b:'';$('sv').disabled=!!b;$('sv').style.opacity=b?.45:'';return b}const b=bad(rv('kd')==='d',$('fs').value);$('er').textContent=b;$('sv').disabled=!!b;$('sv').style.opacity=b?.45:'';return b}
 function edit(e,d){if(e&&e.pend){msg('아직 저장 중입니다. 잠시 뒤 다시 눌러 주세요.');return}cur=e;const x=!!(e&&e.d);$('dt').textContent=e?(x?'일일계획 고치기':'월중 행사 고치기'):(+d.slice(5,7))+'월 '+(+d.slice(8))+'일('+W[D(d).getDay()]+') 일정 넣기';rs('kd',x||(!e&&!(MODE==='m'||(bad(true,d)&&!bad(false,d))))?'d':'m');$('pk').hidden=!!e;rs('wh',x?e.w:'전체');$('fb').value=x?e.b:'';$('ft').value=e?(x?e.full:e.t):'';$('fs').value=e?e.s:d;$('fe').value=e&&e.e!==e.s?e.e:'';$('fh').value=e?e.h:'';$('fn').value=store();$('er').textContent='';$('fe').setCustomValidity('');$('del').style.display=e?'':'none';$('fmany').checked=false;$('fds').value='';$('fw2').value='';$('fdp').textContent='';kd();fmset();$('dlg').showModal();$('ft').focus()}
 function find(){const q=$('q').value.trim();document.querySelectorAll('.ev').forEach(b=>{const m=b.textContent.includes(q);b.classList.toggle('dim',!!q&&!m);b.classList.toggle('hit',!!q&&m)})}
-$('grid').onclick=e=>{const b=e.target.closest('.ev');if(b)return edit(EV.concat(DL).find(x=>x.id==b.dataset.id));const n=e.target.closest('.num'),c=e.target.closest('.cell');const d=(n&&n.dataset.n)||(c&&c.dataset.d);if(d)pick(d)};
+$('grid').onclick=e=>{const m=e.target.closest('.mor');if(m){e.stopPropagation();return pop(m.dataset.more,m)}const b=e.target.closest('.ev');if(b)return edit(EV.concat(DL).find(x=>x.id==b.dataset.id));const n=e.target.closest('.num'),c=e.target.closest('.cell');const d=(n&&n.dataset.n)||(c&&c.dataset.d);if(d)pick(d)};
 $('grid').ondblclick=e=>{if(e.target.closest('.ev'))return;const n=e.target.closest('.num'),c=e.target.closest('.cell'),d=(n&&n.dataset.n)||(c&&c.dataset.d);if(d){pick(d);edit(null,d)}};
 function pick(d){if(!seen(d)){sel=d;ym=d.slice(0,7);show();return}meal(d.slice(0,7));sel=d;document.querySelectorAll('#grid .cell.sel').forEach(x=>x.classList.remove('sel'));document.querySelectorAll('#grid .cell[data-d="'+d+'"]').forEach(x=>x.classList.add('sel'));day()}
-$('items').onclick=e=>{const b=e.target.closest('.it');if(b)edit(DL.find(x=>x.id===b.dataset.id))};
+$('items').onclick=e=>{const a=e.target.closest('a.ul');if(a){e.preventDefault();e.stopPropagation();window.open(a.href,'_blank','noopener');return}const b=e.target.closest('.it');if(b)edit(DL.find(x=>x.id===b.dataset.id))};
 $('pk').onchange=kd;$('fs').onchange=$('fs').oninput=chk;$('dlg').onmousedown=e=>{if(e.target===$('dlg')){const r=$('dlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('dlg').close()}};
 $('seg').onclick=e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;[...$('seg').children].forEach(x=>x.setAttribute('aria-pressed',x===b));cal()};
 $('pv').onclick=()=>go(-1);$('nx').onclick=()=>go(1);$('td').onclick=()=>{ym=TODAY.slice(0,7);sel=TODAY;show()};$('ad').onclick=()=>edit(null,sel);$('q').oninput=()=>{find();clearTimeout(QT);QT=setTimeout(qgo,250)};
