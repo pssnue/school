@@ -294,8 +294,13 @@ const iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),D=s=>new D
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const kind=t=>/삼일절|휴일|성탄절|추석|설날|방학식|어린이날|현충일|광복절|개천절|한글날/.test(t)?4:/마감|제출/.test(t)?3:/회의|협의|위원회|연수|평가회|장학|면접|간담회/.test(t)?1:2;
 // 받아 둔 달들을 한데 모음. 일일계획은 내용까지 똑같은 안내가 이어지는 날만 한 줄로 묶음
+// 2월 신학기 준비 출근일: 그 학년도 2월에 날짜 탭이 있는 날을 이어진 기간(주말 건너뜀)마다 막대 하나로 (보기만)
+function prepWork(){const Y=year();if(!Y)return;const p=Y+'-02',ds=(TABS||[]).filter(k=>k.startsWith(p));let run=null;const out=[];
+ ds.forEach(d=>{let g=run?add(run.e,1):null;while(g&&g<d&&(D(g).getDay()%6===0))g=add(g,1);if(run&&g===d)run.e=d;else{run={s:d,e:d};out.push(run)}});
+ out.forEach((r,i)=>EV.push({s:r.s,e:r.e,h:'',t:'신학기 준비 출근'+(r.s===r.e?'':' ('+(+r.s.slice(5,7))+'.'+(+r.s.slice(8))+'.~'+(+r.e.slice(5,7))+'.'+(+r.e.slice(8))+'.)'),ro:1,id:'prep#'+i}))}
 function build(){EV=[];DAYS={};DL=[];
  Object.keys(MEM).sort().forEach(m=>{MEM[m].ev.forEach((e,i)=>EV.push({...e,id:m+'#'+i}));Object.assign(DAYS,MEM[m].days);TABS=MEM[m].tabs});
+ prepWork();
  const run={};Object.keys(DAYS).sort().forEach(k=>DAYS[k].items.forEach((i,n)=>{const key=[i.who,i.time,i.title,i.body,i.note].join('\u0001'),r=run[key],pr=TABS[TABS.indexOf(k)-1];
   if(r&&r.days[r.days.length-1]===pr){r.days.push(k);r.e=k;r.refs[k]={row:i.row,sig:i.sig}}
   else if(r&&r.e===k){DL.push({...mk(i,k),id:k+'#'+n})}
