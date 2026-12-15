@@ -383,7 +383,7 @@ function wkS(Y){const ix=BK&&+(String(BK.title).match(/20\d{2}/)||[0])[0]===Y&&B
  if(!s2){let d=Y+'-08-01';while(D(d).getDay()!==1)d=add(d,1);s2=add(d,14)}return[mon(s1),mon(s2)]}
 function wkLabel(a){const m=add(a,1),th=D(add(a,4)),y=+m.slice(0,4);for(const Y of [y,y-1]){const[s1,s2]=wkS(Y),nx=wkS(Y+1)[0];if(m>=s1&&m<nx){const n=Math.round((D(m)-D(m>=s2?s2:s1))/6048e5)+1;return (th.getMonth()+1)+'월 '+n+'주'}}return ''}
 function seen(d){const c=document.querySelector('#grid .cell[data-d="'+d+'"]');return !!c&&!c.classList.contains('out')}
-let DENSE=(()=>{try{return localStorage.getItem('dense')!=='0'}catch(x){return true}})();const MAXL=2,MAXD=3;
+let DENSE=(()=>{try{return localStorage.getItem('dense')!=='0'}catch(x){return true}})();const MAXL=3,MAXD=6;   // 간단히 보기: 여러 날 막대는 한 주에 3줄, 하루 일정은 6개까지 한 줄씩 (넘치면 '+N개 더')
 function cal(){
  const fl=FLOW&&ym===TODAY.slice(0,7),f=ym+'-01',A=shown();let a=fl?add(TODAY,-D(TODAY).getDay()-7):add(f,-D(f).getDay()),h='',n=0,now=0;
  $('flw').setAttribute('aria-pressed',FLOW);
@@ -569,7 +569,7 @@ function note0(){return BK&&BK.notes?BK.notes.filter(n=>n.d<=TODAY).sort((a,b)=>
 function empDraw(){const n=note0(),L=[['교장선생님 강조사항',n&&n.p],['교감선생님 강조사항',n&&n.v]].filter(x=>x[1]&&x[1].trim());
  $('emp').innerHTML=L.length?L.map(x=>`<div class="em"><b>${x[0]}</b><span>${hlk(x[1].trim())}</span></div>`).join(''):(BK?'<p class="eh">아직 없습니다 · 두 번 눌러 교장·교감선생님 강조사항 넣기</p>':'<p class="eh">불러오는 중…</p>')}
 $('dcard').ondblclick=e=>{if(e.target.closest('a'))return;const n=note0();$('np').value=n?n.p:'';$('nv').value=n?n.v:'';$('nn').value=store();$('ner').textContent='';
- $('nnt').textContent=(+TODAY.slice(5,7))+'.'+(+TODAY.slice(8))+'.부터 다시 바꿀 때까지 날짜 아래에 보입니다'+(n?' · 마지막 입력: '+n.by+' '+n.at.slice(5,16):'');$('ndlg').showModal();$('np').focus()};
+ $('nnt').textContent=(+TODAY.slice(5,7))+'.'+(+TODAY.slice(8))+'.부터 다시 바꿀 때까지 강조사항 칸에 보입니다'+(n?' · 마지막 입력: '+n.by+' '+n.at.slice(5,16):'');$('ndlg').showModal();$('np').focus()};
 $('emp').onclick=e=>{const a=e.target.closest('a.ul');if(a){e.preventDefault();window.open(a.href,'_blank','noopener')}};
 $('ncx').onclick=()=>$('ndlg').close();
 $('nsv').onclick=async()=>{const name=$('nn').value.trim();if(!name){$('ner').textContent='입력하는 사람 이름을 적어 주세요.';return}store(name);
@@ -615,8 +615,8 @@ function rdraw(){const d=D(rday);$('rt').textContent=(d.getMonth()+1)+'월 '+d.g
  const U=used(rday),fa=$('fa').value,fz=$('fz').value,fs=fa&&fz&&fz>fa,H=(T1-T0)*PX;
  const free=r=>fs&&!U.some(u=>u.room===r&&u.s<fz&&fa<u.e);
  {const F=BK.rooms.filter(r=>free(r.n));$('rinfo').innerHTML=esc(school(rday)?'':'수업일이 아니어서 고정 수업은 표시하지 않습니다. ')+(fs?'<b>빈 특별실 '+esc(fa+'~'+fz)+'</b> '+(F.length?F.map(r=>`<button type="button" class="frm" data-r="${esc(r.n)}" title="눌러서 이 시간에 예약">${esc(r.n)}</button>`).join(''):'없음'):'');}
- {const G=[...new Set(BK.bells.map(b=>b.g))].sort(),fp=$('fp'),cv=fp.value,k=BK.bells.map(b=>b.g+b.p+b.s).join();if(fp.dataset.k!==k){fp.dataset.k=k;fp.innerHTML='<option value="">교시로 고르기</option>'+G.map(g=>`<optgroup label="${esc(g)}학년 시정">`+BK.bells.filter(b=>b.g===g&&/^\d$/.test(b.p)).sort((a,b)=>a.s<b.s?-1:1).map(b=>`<option value="${b.s}~${b.e}">${esc(g)}학년 ${esc(b.p)}교시 (${b.s}~${b.e})</option>`).join('')+'</optgroup>').join('');fp.value=cv}
-  const cur2=fa&&fz?fa+'~'+fz:'';if([...fp.options].some(o=>o.value===cur2))fp.value=cur2;else fp.value=''}
+ {const G=[...new Set(BK.bells.map(b=>b.g))].sort(),fp=$('fp'),cv=fp.value,k=BK.bells.map(b=>b.g+b.p+b.s).join();if(fp.dataset.k!==k){fp.dataset.k=k;fp.innerHTML='<option value="">교시로 고르기</option>'+G.map(g=>`<optgroup label="${esc(g)}학년 시정">`+BK.bells.filter(b=>b.g===g&&/^\d$/.test(b.p)).sort((a,b)=>a.s<b.s?-1:1).map(b=>`<option value="${esc(g)}|${b.s}~${b.e}">${esc(g)}학년 ${esc(b.p)}교시 (${b.s}~${b.e})</option>`).join('')+'</optgroup>').join('');fp.value=cv}
+  const cur2=fa&&fz?fa+'~'+fz:'';if(!(fp.value&&fp.value.endsWith('|'+cur2))){const o=[...fp.options].find(o=>o.value.endsWith('|'+cur2));fp.value=o?o.value:''}}
  const n=BK.rooms.length;$('rg').style.gridTemplateColumns='52px repeat('+n+',minmax(92px,1fr))';$('rg').style.setProperty('--hr',(30*PX)+'px');
  let h='<div class="rh" style="border-left:0"></div>'+BK.rooms.map(r=>`<div class="rh ${fs?free(r.n)?'free':'full':''}" data-r="${esc(r.n)}" title="${esc((r.at?r.at+' · ':'')+'눌러서 이 교실 예약')}">${esc(r.n)}</div>`).join('');
  let ax='';for(let t=T0+20;t<T1;t+=30)ax+=`<span style="top:${(t-T0)*PX}px">${hh(t)}</span>`;
@@ -652,8 +652,9 @@ $('rsv').onclick=async()=>{const who=$('rw').value.trim();if(!rpick.length)retur
  msg(bad?'일부를 저장하지 못했습니다. '+bad:'예약했습니다.');await bload(true);BPEND=[];rdraw();$('svg').hidden=!PEND.some(q=>!q.t)};
 $('rp').onclick=()=>{rday=add(rday,-1);rdraw();bload()};$('rn').onclick=()=>{rday=add(rday,1);rdraw();bload()};$('rtd').onclick=()=>{rday=TODAY;rdraw();bload()};$('rd').onchange=()=>{if($('rd').value){rday=$('rd').value;rdraw();bload()}};
 function setT(el,v){if(![...el.options].some(o=>o.value===v))el.insertAdjacentHTML('beforeend',`<option>${v}</option>`);el.value=v}
-$('fp').onchange=()=>{const v=$('fp').value;if(!v){setT($('fa'),'');$('fa').value='';$('fz').value='';rdraw();return}const [a,b]=v.split('~');setT($('fa'),a);setT($('fz'),b);rdraw()};
-$('rinfo').onclick=e=>{const b=e.target.closest('.frm');if(b)ropen(b.dataset.r,$('fa').value)};
+$('fp').onchange=()=>{const v=$('fp').value.split('|').pop();if(!v){setT($('fa'),'');$('fa').value='';$('fz').value='';rdraw();return}const [a,b]=v.split('~');setT($('fa'),a);setT($('fz'),b);rdraw()};
+$('rinfo').onclick=e=>{const b=e.target.closest('.frm');if(!b)return;const g=$('fp').value.split('|')[0],fa=$('fa').value;ropen(b.dataset.r,fa);
+ if($('fp').value&&g){$('rgp').value=g;rpick=[];const x=rrows().find(r=>r.s===fa&&!r.hit.length);if(x)rpick=[x.p];rlist()}};
 $('fa').onchange=$('fz').onchange=()=>{if($('fa').value&&!$('fz').value)$('fz').value=hh(Math.min(mi($('fa').value)+40,18*60));rdraw()};
 $('rad').onclick=()=>bopen([],$('fa').value||'09:00',$('fz').value||'09:40');
 function bq(){const g=$('bg').value,L=BK.bells.filter(b=>b.g===g);$('bq').innerHTML=L.map(b=>`<button type="button" data-s="${b.s}" data-e="${b.e}" class="${bsel.includes(b.p)?'on':''}" data-p="${esc(b.p)}">${esc(b.p)}${/^\d$/.test(b.p)?'교시':''}</button>`).join(' ')}
