@@ -377,7 +377,7 @@ function cal(){
 $('dns').setAttribute('aria-pressed',DENSE);document.body.classList.toggle('dense',DENSE);
 $('dns').onclick=()=>{DENSE=!DENSE;try{localStorage.setItem('dense',DENSE?'1':'0')}catch(x){}$('dns').setAttribute('aria-pressed',DENSE);document.body.classList.toggle('dense',DENSE);cal()};
 // '+N개 더': 그날 일정을 모두 작은 창으로 (누르면 고치기)
-function pop(d,at){const p=$('pop'),A=shown(),es=A.filter(e=>e.s<=d&&d<=e.e).sort((x,y)=>(x.s<x.e?0:1)-(y.s<y.e?0:1)||ord(x,y));
+function pop(d,at){const p=$('pop'),A=shown(),es=A.filter(e=>e.s<=d&&d<=e.e).sort(ord);   // 달력과 같은 순서: 월중 행사 → 일일계획(전체·교사·학생) → 시간
  p.innerHTML=`<div class="ph"><b>${+d.slice(5,7)}월 ${+d.slice(8)}일(${W[D(d).getDay()]})</b> <span>${es.length}건</span><button class="px" aria-label="닫기">✕</button></div>${es.map(e=>evb(e)).join('')}`;
  p.hidden=false;const r=at.getBoundingClientRect(),w=Math.min(340,innerWidth-16);p.style.width=w+'px';p.style.left=Math.max(8,Math.min(innerWidth-w-8,r.left))+'px';p.style.top=Math.max(8,Math.min(innerHeight-p.offsetHeight-8,r.top))+'px';pick(d)}
 $('pop').onclick=e=>{if(e.target.closest('.px')){$('pop').hidden=true;return}const b=e.target.closest('.ev');if(b){$('pop').hidden=true;edit(EV.concat(DL).find(x=>x.id==b.dataset.id))}};
