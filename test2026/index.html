@@ -152,7 +152,12 @@ dialog input{width:100%;border:1px solid #bcc7c1;border-radius:7px;padding:8px 1
 .tt td b{display:block;font-weight:700}
 .trm{display:inline-block;white-space:nowrap;letter-spacing:-.3px;font-size:10.5px;background:#eceeed;border:1px solid #d4d9d6;color:#4a5651;border-radius:4px;padding:0 3px;margin:1px}
 .fmw{display:flex;gap:8px;align-items:center;margin:10px 0 4px;font-weight:700;cursor:pointer}.fmw input{width:auto}.fmw small{font-weight:400;color:#8a979f}
-.fwr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.fwr input,.fwr select{width:auto}
+.fwr{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:6px 0}.fwr input,.fwr select{width:auto;border:1px solid #bcc7c1;border-radius:7px;padding:6px 8px;background:#fff;font:inherit}
+.fwbox{border:1px solid var(--line);background:#f7f9f8;border-radius:10px;padding:10px 12px 12px;margin:6px 0 12px}
+.fwh{font-size:13px;font-weight:700;color:var(--sub);margin-bottom:2px}
+.fwg{display:inline-flex;gap:6px;align-items:center}
+#fwf{display:block;width:100%;margin-top:8px;border:1px solid var(--g);background:#fff;color:var(--g);border-radius:8px;padding:8px 12px;font-weight:700;cursor:pointer}
+#fwf:hover{background:var(--g2)}
 #fds{min-height:70px}
 .vd{display:block;font-size:11.5px;font-weight:600;color:#8a979f}
 .wkn{align-self:end;justify-self:start;padding:0 8px 7px;font-size:12px;font-weight:600;color:#8a979f;pointer-events:none;z-index:1;white-space:nowrap}
@@ -279,7 +284,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 <label for="ft">일정 내용</label><input id="ft" placeholder="예: 학교운영위원회(회의실)">
 <div class="two" id="fdt"><div><label for="fs">날짜</label><input id="fs" type="date"></div><div><label for="fe">끝나는 날 (하루면 비움)</label><input id="fe" type="date"></div></div>
 <label class="fmw" id="fmw"><input type="checkbox" id="fmany"> 여러 날 한꺼번에 넣기 <small>매주 반복되는 일정 (예: 1인1악기)</small></label>
-<div id="fmx" hidden><div class="fwr">매주 <select id="fwd"><option value="1">월</option><option value="2">화</option><option value="3">수</option><option value="4">목</option><option value="5">금</option></select>요일 <input id="fw1" type="date" aria-label="시작"> ~ <input id="fw2" type="date" aria-label="끝"> <button type="button" id="fwf">날짜 채우기</button></div>
+<div id="fmx" hidden><div class="fwbox"><div class="fwh">매주 반복되는 날짜 만들기</div><div class="fwr">매주 <select id="fwd"><option value="1">월</option><option value="2">화</option><option value="3">수</option><option value="4">목</option><option value="5">금</option></select>요일 <span class="fwg"><input id="fw1" type="date" aria-label="시작"> ~ <input id="fw2" type="date" aria-label="끝"></span></div><button type="button" id="fwf">↓ 아래 목록에 날짜 채우기</button></div>
 <label for="fds">날짜 (한 줄에 하나 · 시트에서 복사해 붙여 넣어도 됨 · 뺄 날은 뒤에 X)</label><textarea id="fds" placeholder="예) 3/24&#10;3/31&#10;4.7. X&#10;2027. 4. 14(수)"></textarea>
 <p class="note" id="fdp"></p></div>
 <label for="fh">시간 (종일이면 비움)</label><input id="fh" placeholder="예: 15:30">
@@ -447,7 +452,8 @@ function fmset(){const on=many();$('fmw').hidden=!!cur||rv('kd')!=='d';$('fmx').
 $('fmany').onchange=()=>{if($('fmany').checked){const d=$('fs').value||sel;$('fw1').value=$('fw1').value||d;$('fwd').value=String(Math.min(5,Math.max(1,D(d).getDay())))}fmset()};
 $('fds').oninput=()=>{fprev();chk()};
 $('adm').onclick=()=>{edit(null,sel);rs('kd','d');kd();$('fmany').checked=true;$('fmany').onchange();$('dt').textContent='여러 날 한꺼번에 넣기 (일일계획)';$('pk').hidden=true;$('ft').focus()};
-$('fwf').onclick=()=>{const a=$('fw1').value,z=$('fw2').value,w=+$('fwd').value;if(!a||!z||z<a){$('fdp').textContent='시작과 끝 날짜를 골라 주세요.';return}const L=[];for(let k=a;k<=z&&L.length<60;k=add(k,1))if(D(k).getDay()===w)L.push(k.slice(0,4)+'. '+(+k.slice(5,7))+'. '+(+k.slice(8))+'.');$('fds').value=L.join('\n');fprev();chk()};
+let FWA='';['fwd','fw1','fw2'].forEach(k=>$(k).addEventListener('change',()=>{const v=$('fds').value.trim();if($('fw1').value&&$('fw2').value&&$('fw2').value>=$('fw1').value&&(!v||v===FWA))$('fwf').click()}));
+$('fwf').onclick=()=>{const a=$('fw1').value,z=$('fw2').value,w=+$('fwd').value;if(!a||!z||z<a){$('fdp').textContent='시작과 끝 날짜를 골라 주세요.';return}const L=[];for(let k=a;k<=z&&L.length<60;k=add(k,1))if(D(k).getDay()===w)L.push(k.slice(0,4)+'. '+(+k.slice(5,7))+'. '+(+k.slice(8))+'.');$('fds').value=L.join('\n');FWA=$('fds').value;fprev();chk()};
 function chk(){if(many()){const n=fdates().filter(o=>!o.why).length,b=n?'':'넣을 수 있는 날짜가 없습니다.';$('er').textContent=$('fds').value.trim()?b:'';$('sv').disabled=!!b;$('sv').style.opacity=b?.45:'';return b}const b=bad(rv('kd')==='d',$('fs').value);$('er').textContent=b;$('sv').disabled=!!b;$('sv').style.opacity=b?.45:'';return b}
 function edit(e,d){if(e&&e.pend){msg('아직 저장 중입니다. 잠시 뒤 다시 눌러 주세요.');return}cur=e;const x=!!(e&&e.d);$('dt').textContent=e?(x?'일일계획 고치기':'월중 행사 고치기'):(+d.slice(5,7))+'월 '+(+d.slice(8))+'일('+W[D(d).getDay()]+') 일정 넣기';rs('kd',x||(!e&&!(MODE==='m'||(bad(true,d)&&!bad(false,d))))?'d':'m');$('pk').hidden=!!e;rs('wh',x?e.w:'전체');$('fb').value=x?e.b:'';$('ft').value=e?(x?e.full:e.t):'';$('fs').value=e?e.s:d;$('fe').value=e&&e.e!==e.s?e.e:'';$('fh').value=e?e.h:'';$('fn').value=store();$('er').textContent='';$('fe').setCustomValidity('');$('del').style.display=e?'':'none';$('fmany').checked=false;$('fds').value='';$('fw2').value='';$('fdp').textContent='';kd();fmset();$('dlg').showModal();$('ft').focus()}
 function find(){const q=$('q').value.trim();document.querySelectorAll('.ev').forEach(b=>{const m=b.textContent.includes(q);b.classList.toggle('dim',!!q&&!m);b.classList.toggle('hit',!!q&&m)})}
