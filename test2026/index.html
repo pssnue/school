@@ -128,7 +128,7 @@ button.it{width:100%;border:0;border-top:1px solid var(--line);background:none;t
 .pop .ev{white-space:normal;width:calc(100% - 8px)}
 a.ul{color:#1d5fa8;text-decoration:underline;word-break:break-all}
 #dns[aria-pressed=true]{background:var(--g2);color:var(--g)}
-.evs{z-index:1;padding-bottom:8px;pointer-events:none}.evs .ev{pointer-events:auto;width:calc(100% - 8px)}
+.evs.evm{padding-bottom:0}.evs{z-index:1;padding-bottom:8px;pointer-events:none}.evs .ev{pointer-events:auto;width:calc(100% - 8px)}
 .low{display:grid;grid-template-columns:2fr 1fr;gap:16px}
 .it{display:grid;grid-template-columns:44px 52px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .it:first-of-type{border-top:0}
@@ -390,15 +390,19 @@ function cal(){
  $('flw').setAttribute('aria-pressed',FLOW);
  if(fl){const z=add(a,41),y1=ym.slice(0,4),y2=z.slice(0,4);$('mt').textContent=ym===z.slice(0,7)?y1+'년 '+(+ym.slice(5,7))+'월':y1+'년 '+(+ym.slice(5,7))+'월 – '+(y2!==y1?y2+'년 ':'')+(+z.slice(5,7))+'월'}
  else $('mt').textContent=ym.slice(0,4)+'년 '+(+ym.slice(5))+'월';
- do{const z=add(a,6),sp=A.filter(e=>e.s<e.e&&e.s<=z&&e.e>=a).sort((x,y)=>(x.d||0)-(y.d||0)||(x.s<y.s?-1:1)),ln=[];let bars='',c='';const isNow=a<=TODAY&&TODAY<=z;if(isNow)now=1;
-  const hid={};sp.forEach(e=>{const s=e.s<a?a:e.s,t=e.e>z?z:e.e,ci=D(s).getDay()+1,ce=D(t).getDay()+2;let l=ln.findIndex(v=>v<=ci);if(l<0){if(DENSE&&ln.length>=MAXL){for(let k=s;k<=t;k=add(k,1))if(!e.d||!e.days||e.days.includes(k))(hid[k]=hid[k]||[]).push(e);return}l=ln.length;ln.push(0)}ln[l]=ce;bars+=evb(e,`grid-row:${l+2};grid-column:${ci}/${ce}`)});
-  const R=ln.length+2;
+ do{const z=add(a,6),sp=A.filter(e=>e.s<e.e&&e.s<=z&&e.e>=a).sort((x,y)=>(x.s<y.s?-1:x.s>y.s?1:0)||(y.e<x.e?-1:1)),hid={};let bars='',c='';const isNow=a<=TODAY&&TODAY<=z;if(isNow)now=1;
+  // 한 칸 안의 순서를 늘 같게: ① 월중 행사(여러 날 막대 → 하루짜리) ② 일일계획(여러 날 막대 → 하루짜리: 전체·교사·학생)
+  const lane=(L)=>{const ln=[],pl=[];L.forEach(e=>{const s=e.s<a?a:e.s,t=e.e>z?z:e.e,ci=D(s).getDay()+1,ce=D(t).getDay()+2;let l=ln.findIndex(v=>v<=ci);if(l<0){if(DENSE&&ln.length>=MAXL){for(let k=s;k<=t;k=add(k,1))if(!e.d||!e.days||e.days.includes(k))(hid[k]=hid[k]||[]).push(e);return}l=ln.length;ln.push(0)}ln[l]=ce;pl.push([e,l,ci,ce])});return{n:ln.length,pl}};
+  const LM=lane(sp.filter(e=>!e.d)),LD=lane(sp.filter(e=>e.d).sort((x,y)=>WO[x.w]-WO[y.w]||tk(x.h)-tk(y.h)||(x.s<y.s?-1:1))),rM=LM.n+2,rD0=rM+1,R=rD0+LD.n;
+  LM.pl.forEach(([e,l,ci,ce])=>bars+=evb(e,`grid-row:${l+2};grid-column:${ci}/${ce}`));LD.pl.forEach(([e,l,ci,ce])=>bars+=evb(e,`grid-row:${rD0+l};grid-column:${ci}/${ce}`));
   for(let i=0;i<7;i++){const d=add(a,i),o=!fl&&d.slice(0,7)!==ym,nm=fl&&(+d.slice(5,7))%2;c+=`<button class="cell ${o?'out':''} ${nm?'nm':''} ${d===TODAY?'td':''} ${d===sel?'sel':''}" style="grid-column:${i+1}" data-d="${d}" aria-label="${d} 선택" title="한 번: 그날 보기 · 두 번: 일정 넣기"></button>`}
   for(let i=0;i<7;i++){const d=add(a,i),o=!fl&&d.slice(0,7)!==ym,first=fl&&d.slice(8)==='01';c+=`<button class="num ${i?i===6?'sat':'':'sun'}${o?' o':''}" data-n="${d}" title="이 날 안내만 보기" style="grid-column:${i+1}">${first?'<span class="mo">'+(+d.slice(5,7))+'월</span>':''}${+d.slice(8)}${d===TODAY?'<em>오늘</em>':''}</button>`;
-   const es=A.filter(e=>e.s===d&&e.e===d).sort(ord),hb=hid[d]||[],cut=DENSE&&es.length+hb.length>MAXD?(hb.length?Math.max(0,MAXD-1):MAXD-1):es.length,more=es.length-cut+hb.length;
-   c+=`<div class="evs${o?' o':''}" style="grid-column:${i+1};grid-row:${R}">${es.slice(0,cut).map(e=>evb(e)).join('')}${more>0?`<button class="mor" data-more="${d}" title="이 날 일정 모두 보기">+${more}개 더</button>`:''}</div>`}
+   const es=A.filter(e=>e.s===d&&e.e===d).sort(ord),eM=es.filter(e=>!e.d),eD=es.filter(e=>e.d),hb=hid[d]||[],tot=es.length+hb.length,cap=DENSE&&tot>MAXD?MAXD-1:es.length,
+    sM=eM.slice(0,cap),sD=eD.slice(0,Math.max(0,cap-sM.length)),more=tot-sM.length-sD.length;
+   c+=`<div class="evs evm${o?' o':''}" style="grid-column:${i+1};grid-row:${rM}">${sM.map(e=>evb(e)).join('')}</div>`;
+   c+=`<div class="evs${o?' o':''}" style="grid-column:${i+1};grid-row:${R}">${sD.map(e=>evb(e)).join('')}${more>0?`<button class="mor" data-more="${d}" title="이 날 일정 모두 보기">+${more}개 더</button>`:''}</div>`}
   {const L=wkLabel(a);if(L)c+=`<div class="wkn" style="grid-column:1;grid-row:1/-1">${L}</div>`}
-  h+=`<div class="wk${isNow?' now':''}" style="grid-template-rows:auto ${'auto '.repeat(ln.length)}1fr">${c}${bars}</div>`;a=add(a,7);n++}while(fl?n<6:a.slice(0,7)===ym);
+  h+=`<div class="wk${isNow?' now':''}" style="grid-template-rows:auto ${'auto '.repeat(LM.n)}auto ${'auto '.repeat(LD.n)}1fr">${c}${bars}</div>`;a=add(a,7);n++}while(fl?n<6:a.slice(0,7)===ym);
  $('grid').innerHTML=h;$('grid').classList.toggle('hasnow',!!now);find()}
 $('dns').setAttribute('aria-pressed',DENSE);document.body.classList.toggle('dense',DENSE);
 $('dns').onclick=()=>{DENSE=!DENSE;try{LSX.setItem('dense',DENSE?'1':'0')}catch(x){}$('dns').setAttribute('aria-pressed',DENSE);document.body.classList.toggle('dense',DENSE);cal()};
