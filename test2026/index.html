@@ -128,7 +128,8 @@ button.it{width:100%;border:0;border-top:1px solid var(--line);background:none;t
 .pop .ev{white-space:normal;width:calc(100% - 8px)}
 a.ul{color:#1d5fa8;text-decoration:underline;word-break:break-all}
 #dns[aria-pressed=true]{background:var(--g2);color:var(--g)}
-.evs.evm{padding-bottom:0}.evs{z-index:1;padding-bottom:8px;pointer-events:none}.evs .ev{pointer-events:auto;width:calc(100% - 8px)}
+.evs.evm{padding-bottom:0}
+#grid .ev.dy[style*="grid-column"]{font-size:12px;padding-top:1px;padding-bottom:1px;opacity:.85}.evs{z-index:1;padding-bottom:8px;pointer-events:none}.evs .ev{pointer-events:auto;width:calc(100% - 8px)}
 .low{display:grid;grid-template-columns:2fr 1fr;gap:16px}
 .it{display:grid;grid-template-columns:44px 52px 1fr;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .it:first-of-type{border-top:0}
@@ -330,7 +331,14 @@ let MODE='all',DL=[];
 const $=i=>document.getElementById(i),W='일월화수목금토',p=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),D=s=>new Date(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8)),add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const kind=t=>/삼일절|휴일|성탄절|추석|설날|방학식|어린이날|현충일|광복절|개천절|한글날/.test(t)?4:/마감|제출/.test(t)?3:/회의|협의|위원회|연수|평가회|장학|면접|간담회/.test(t)?1:2;
+// 색 분류: ① 휴일 ② 제출·마감 ③ 회의·협의 ④ 그 밖은 학생·행사. '연수'는 대상(학부모·학생이면 행사, 교직원이면 회의)으로 가름
+const kind=t=>{t=String(t||'');
+ if(/신정|설날|추석|연휴|공휴일|휴일|휴업일|재량\s*휴업|자율\s*휴업|성탄절|삼일절|3[·.]1절|어린이날|현충일|광복절|개천절|한글날|부처님\s*오신\s*날|석가\s*탄신일|개교\s*기념일|선거일|방학(?!식)/.test(t)&&!/방학\s*중|캠프|방과후|특강|교실/.test(t))return 4;
+ if(/마감|제출/.test(t))return 3;
+ if(/자치\s*회의|어린이\s*회의|학급\s*회의|전교\s*회의/.test(t))return 2;
+ if(/회의|협의|위원회|간담회|장학|컨설팅|면접|평가회|워크숍|워크샵/.test(t))return 1;
+ if(/연수/.test(t))return /학부모(?!회\s*(임원|운영|총회))|학생|전교생|어린이(?!집)|신입생|졸업생|입학생|\d\s*G\b|\d\s*학년|\d-\d|유치원/.test(t)&&!/교직원|교원|교사|담임|부장|지도교사/.test(t)?2:1;
+ return 2};
 // 받아 둔 달들을 한데 모음. 일일계획은 내용까지 똑같은 안내가 이어지는 날만 한 줄로 묶음
 // 2월 신학기 준비 출근일: 그 학년도 2월에 날짜 탭이 있는 날을 이어진 기간(주말 건너뜀)마다 막대 하나로 (보기만)
 function prepWork(){const Y=year();if(!Y)return;const p=Y+'-02',ds=(TABS||[]).filter(k=>k.startsWith(p));let run=null;const out=[];
@@ -390,19 +398,15 @@ function cal(){
  $('flw').setAttribute('aria-pressed',FLOW);
  if(fl){const z=add(a,41),y1=ym.slice(0,4),y2=z.slice(0,4);$('mt').textContent=ym===z.slice(0,7)?y1+'년 '+(+ym.slice(5,7))+'월':y1+'년 '+(+ym.slice(5,7))+'월 – '+(y2!==y1?y2+'년 ':'')+(+z.slice(5,7))+'월'}
  else $('mt').textContent=ym.slice(0,4)+'년 '+(+ym.slice(5))+'월';
- do{const z=add(a,6),sp=A.filter(e=>e.s<e.e&&e.s<=z&&e.e>=a).sort((x,y)=>(x.s<y.s?-1:x.s>y.s?1:0)||(y.e<x.e?-1:1)),hid={};let bars='',c='';const isNow=a<=TODAY&&TODAY<=z;if(isNow)now=1;
-  // 한 칸 안의 순서를 늘 같게: ① 월중 행사(여러 날 막대 → 하루짜리) ② 일일계획(여러 날 막대 → 하루짜리: 전체·교사·학생)
-  const lane=(L)=>{const ln=[],pl=[];L.forEach(e=>{const s=e.s<a?a:e.s,t=e.e>z?z:e.e,ci=D(s).getDay()+1,ce=D(t).getDay()+2;let l=ln.findIndex(v=>v<=ci);if(l<0){if(DENSE&&ln.length>=MAXL){for(let k=s;k<=t;k=add(k,1))if(!e.d||!e.days||e.days.includes(k))(hid[k]=hid[k]||[]).push(e);return}l=ln.length;ln.push(0)}ln[l]=ce;pl.push([e,l,ci,ce])});return{n:ln.length,pl}};
-  const LM=lane(sp.filter(e=>!e.d)),LD=lane(sp.filter(e=>e.d).sort((x,y)=>WO[x.w]-WO[y.w]||tk(x.h)-tk(y.h)||(x.s<y.s?-1:1))),rM=LM.n+2,rD0=rM+1,R=rD0+LD.n;
-  LM.pl.forEach(([e,l,ci,ce])=>bars+=evb(e,`grid-row:${l+2};grid-column:${ci}/${ce}`));LD.pl.forEach(([e,l,ci,ce])=>bars+=evb(e,`grid-row:${rD0+l};grid-column:${ci}/${ce}`));
+ do{const z=add(a,6),sp=A.filter(e=>e.s<e.e&&e.s<=z&&e.e>=a).sort((x,y)=>(x.d?1:0)-(y.d?1:0)||(x.d&&y.d?WO[x.w]-WO[y.w]||tk(x.h)-tk(y.h):0)||(x.s<y.s?-1:1)),ln=[];let bars='',c='';const isNow=a<=TODAY&&TODAY<=z;if(isNow)now=1;
+  const hid={};sp.forEach(e=>{const s=e.s<a?a:e.s,t=e.e>z?z:e.e,ci=D(s).getDay()+1,ce=D(t).getDay()+2;let l=ln.findIndex(v=>v<=ci);if(l<0){if(DENSE&&ln.length>=MAXL){for(let k=s;k<=t;k=add(k,1))if(!e.d||!e.days||e.days.includes(k))(hid[k]=hid[k]||[]).push(e);return}l=ln.length;ln.push(0)}ln[l]=ce;bars+=evb(e,`grid-row:${l+2};grid-column:${ci}/${ce}`)});
+  const R=ln.length+2;
   for(let i=0;i<7;i++){const d=add(a,i),o=!fl&&d.slice(0,7)!==ym,nm=fl&&(+d.slice(5,7))%2;c+=`<button class="cell ${o?'out':''} ${nm?'nm':''} ${d===TODAY?'td':''} ${d===sel?'sel':''}" style="grid-column:${i+1}" data-d="${d}" aria-label="${d} 선택" title="한 번: 그날 보기 · 두 번: 일정 넣기"></button>`}
   for(let i=0;i<7;i++){const d=add(a,i),o=!fl&&d.slice(0,7)!==ym,first=fl&&d.slice(8)==='01';c+=`<button class="num ${i?i===6?'sat':'':'sun'}${o?' o':''}" data-n="${d}" title="이 날 안내만 보기" style="grid-column:${i+1}">${first?'<span class="mo">'+(+d.slice(5,7))+'월</span>':''}${+d.slice(8)}${d===TODAY?'<em>오늘</em>':''}</button>`;
-   const es=A.filter(e=>e.s===d&&e.e===d).sort(ord),eM=es.filter(e=>!e.d),eD=es.filter(e=>e.d),hb=hid[d]||[],tot=es.length+hb.length,cap=DENSE&&tot>MAXD?MAXD-1:es.length,
-    sM=eM.slice(0,cap),sD=eD.slice(0,Math.max(0,cap-sM.length)),more=tot-sM.length-sD.length;
-   c+=`<div class="evs evm${o?' o':''}" style="grid-column:${i+1};grid-row:${rM}">${sM.map(e=>evb(e)).join('')}</div>`;
-   c+=`<div class="evs${o?' o':''}" style="grid-column:${i+1};grid-row:${R}">${sD.map(e=>evb(e)).join('')}${more>0?`<button class="mor" data-more="${d}" title="이 날 일정 모두 보기">+${more}개 더</button>`:''}</div>`}
+   const es=A.filter(e=>e.s===d&&e.e===d).sort(ord),hb=hid[d]||[],cut=DENSE&&es.length+hb.length>MAXD?(hb.length?Math.max(0,MAXD-1):MAXD-1):es.length,more=es.length-cut+hb.length;
+   c+=`<div class="evs${o?' o':''}" style="grid-column:${i+1};grid-row:${R}">${es.slice(0,cut).map(e=>evb(e)).join('')}${more>0?`<button class="mor" data-more="${d}" title="이 날 일정 모두 보기">+${more}개 더</button>`:''}</div>`}
   {const L=wkLabel(a);if(L)c+=`<div class="wkn" style="grid-column:1;grid-row:1/-1">${L}</div>`}
-  h+=`<div class="wk${isNow?' now':''}" style="grid-template-rows:auto ${'auto '.repeat(LM.n)}auto ${'auto '.repeat(LD.n)}1fr">${c}${bars}</div>`;a=add(a,7);n++}while(fl?n<6:a.slice(0,7)===ym);
+  h+=`<div class="wk${isNow?' now':''}" style="grid-template-rows:auto ${'auto '.repeat(ln.length)}1fr">${c}${bars}</div>`;a=add(a,7);n++}while(fl?n<6:a.slice(0,7)===ym);
  $('grid').innerHTML=h;$('grid').classList.toggle('hasnow',!!now);find()}
 $('dns').setAttribute('aria-pressed',DENSE);document.body.classList.toggle('dense',DENSE);
 $('dns').onclick=()=>{DENSE=!DENSE;try{LSX.setItem('dense',DENSE?'1':'0')}catch(x){}$('dns').setAttribute('aria-pressed',DENSE);document.body.classList.toggle('dense',DENSE);cal()};
