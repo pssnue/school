@@ -406,10 +406,9 @@ function cal(){
   for(let i=0;i<7;i++){const d=add(a,i),o=!fl&&d.slice(0,7)!==ym,first=fl&&d.slice(8)==='01';c+=`<button class="num ${i?i===6?'sat':'':'sun'}${o?' o':''}" data-n="${d}" title="이 날 안내만 보기" style="grid-column:${i+1}">${first?'<span class="mo">'+(+d.slice(5,7))+'월</span>':''}${+d.slice(8)}${d===TODAY?'<em>오늘</em>':''}</button>`;
    const es=A.filter(e=>e.s===d&&e.e===d||e.d&&e.s<=d&&d<=e.e&&(!e.days||e.days.includes(d))).sort(ord),eM=es.filter(e=>!e.d),eD=es.filter(e=>e.d),hb=hid[d]||[],tot=es.length+hb.length,cap=DENSE&&tot>MAXD?MAXD-1:es.length,
     sM=eM.slice(0,cap),sD=eD.slice(0,Math.max(0,cap-sM.length)),more=tot-sM.length-sD.length;
-   c+=`<div class="evs evm${o?' o':''}" style="grid-column:${i+1};grid-row:${rM}">${sM.map(e=>evb(e)).join('')}</div>`;
-   c+=`<div class="evs${o?' o':''}" style="grid-column:${i+1};grid-row:${R}">${sD.map(e=>evb(e)).join('')}${more>0?`<button class="mor" data-more="${d}" title="이 날 일정 모두 보기">+${more}개 더</button>`:''}</div>`}
+   c+=`<div class="evs${o?' o':''}" style="grid-column:${i+1};grid-row:${rM}">${sM.map(e=>evb(e)).join('')}${sD.map(e=>evb(e)).join('')}${more>0?`<button class="mor" data-more="${d}" title="이 날 일정 모두 보기">+${more}개 더</button>`:''}</div>`}
   {const L=wkLabel(a);if(L)c+=`<div class="wkn" style="grid-column:1;grid-row:1/-1">${L}</div>`}
-  h+=`<div class="wk${isNow?' now':''}" style="grid-template-rows:auto ${'auto '.repeat(LM.n)}auto ${'auto '.repeat(LD.n)}1fr">${c}${bars}</div>`;a=add(a,7);n++}while(fl?n<6:a.slice(0,7)===ym);
+  h+=`<div class="wk${isNow?' now':''}" style="grid-template-rows:auto ${'auto '.repeat(LM.n)}1fr">${c}${bars}</div>`;a=add(a,7);n++}while(fl?n<6:a.slice(0,7)===ym);
  $('grid').innerHTML=h;$('grid').classList.toggle('hasnow',!!now);find()}
 $('dns').setAttribute('aria-pressed',DENSE);document.body.classList.toggle('dense',DENSE);
 $('dns').onclick=()=>{DENSE=!DENSE;try{LSX.setItem('dense',DENSE?'1':'0')}catch(x){}$('dns').setAttribute('aria-pressed',DENSE);document.body.classList.toggle('dense',DENSE);cal()};
