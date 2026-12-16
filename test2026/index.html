@@ -391,7 +391,7 @@ function wkS(Y){const ix=BK&&+(String(BK.title).match(/20\d{2}/)||[0])[0]===Y&&B
  if(!s2){let d=Y+'-08-01';while(D(d).getDay()!==1)d=add(d,1);s2=add(d,14)}return[mon(s1),mon(s2)]}
 function wkLabel(a){const m=add(a,1),th=D(add(a,4)),y=+m.slice(0,4);for(const Y of [y,y-1]){const[s1,s2]=wkS(Y),nx=wkS(Y+1)[0];if(m>=s1&&m<nx){const n=Math.round((D(m)-D(m>=s2?s2:s1))/6048e5)+1;return (th.getMonth()+1)+'월 '+n+'주'}}return ''}
 function seen(d){const c=document.querySelector('#grid .cell[data-d="'+d+'"]');return !!c&&!c.classList.contains('out')}
-let DENSE=(()=>{try{return LSX.getItem('dense')!=='0'}catch(x){return true}})();const MAXL=3,MAXD=6;   // 간단히 보기: 여러 날 막대는 한 주에 3줄, 하루 일정은 6개까지 한 줄씩 (넘치면 '+N개 더')
+let DENSE=(()=>{try{return LSX.getItem('dense')!=='0'}catch(x){return true}})();const MAXL=99,MAXD=99;   // 샘플 시험: '+N개 더' 없이 모두 보이기   // 간단히 보기: 여러 날 막대는 한 주에 3줄, 하루 일정은 6개까지 한 줄씩 (넘치면 '+N개 더')
 function cal(){
  const fl=FLOW&&ym===TODAY.slice(0,7),f=ym+'-01',A=shown();let a=fl?add(TODAY,-D(TODAY).getDay()-7):add(f,-D(f).getDay()),h='',n=0,now=0;
  $('flw').setAttribute('aria-pressed',FLOW);
