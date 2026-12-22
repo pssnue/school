@@ -205,9 +205,9 @@ dialog .bt{position:sticky;bottom:-20px;background:#fff;padding:10px 0 4px;z-ind
  .qr{left:8px;right:8px;width:auto;top:96px}.rcp{left:8px!important;right:8px;width:auto}
 }
 .mbw,.mbd,.mbr{display:none}
-.low{align-items:start;grid-template-columns:minmax(0,2.2fr) minmax(200px,1fr) minmax(0,1.35fr)}.low2{display:contents}.low .card{padding-left:14px;padding-right:14px}#oold{display:none}.low2 .card{min-width:0}
-@media(min-width:761px){#ncd{order:-1;border-top:4px solid var(--g);padding:14px 20px 16px}#ncd>h2{font-size:21px}#ncd .nt{font-size:16.5px;line-height:1.6;padding:11px 0;gap:14px}#ncd .nt b{font-size:16.5px}#ncd .tr h2{font-size:14.5px}#ncd .tr.lk{display:none}}
-.agl{margin:6px 0 18px;padding-left:18px;font-size:14.5px;line-height:1.55}.agl:last-child{margin-bottom:4px}.agl li{margin:5px 0;overflow-wrap:anywhere;word-break:keep-all}
+.low{align-items:stretch;grid-template-columns:repeat(3,minmax(0,1fr))}.low2{display:contents}.low .card{padding-left:14px;padding-right:14px}#oold{display:none}.low2 .card{min-width:0}
+@media(min-width:761px){#ncd{order:-1}#ncd .tr.lk{display:none}}
+.agl{margin:6px 0 16px;padding-left:18px;font-size:14px;line-height:1.55}.agl:last-child{margin-bottom:4px}.agl li{margin:5px 0;overflow-wrap:anywhere;word-break:keep-all}
 #vRoom .rg{gap:4px;padding:0 12px 6px;border-top:0}.rg .rh{border:0;border-bottom:1px solid var(--line);background:#fff;border-radius:6px 6px 0 0;word-break:keep-all;overflow-wrap:anywhere;display:flex;align-items:center;justify-content:center}.rg .rh.free{background:#dff3e6}
 .bh{font-size:13.5px;line-height:1.3;align-self:center}.bh small{display:block;font-size:11px;color:#5d6963;white-space:nowrap}
 .bc{position:relative;display:flex;flex-direction:column;gap:3px;min-height:46px;min-width:0;cursor:pointer;border-radius:7px}
@@ -219,7 +219,7 @@ dialog .bt{position:sticky;bottom:-20px;background:#fff;padding:10px 0 4px;z-ind
 .or{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:start;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.or small{color:#5d6963}.or>b{font-size:13px;color:var(--g)}
 button.or{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-family:inherit;color:inherit;cursor:pointer}button.or:not([disabled]):hover{background:#f6f8fb}.or .wh{justify-self:start;border-radius:5px;padding:1px 7px;font-size:12.5px;color:inherit}.or .w1{background:var(--wt-bg)}.or .w2{background:var(--ws-bg)}.or .w3{background:var(--wa-bg)}.or .wm{background:#e3f1e5}
 .ntd{font-style:normal;font-size:11.5px;color:#8a6d1d;margin-left:4px}.vgo{margin:14px 0 0;text-align:right;font-size:13.5px}
-@media(max-width:1240px){.low{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}#ncd{grid-row:span 2}}@media(max-width:760px){.low{grid-template-columns:1fr}.low2{display:none}#oold{display:block}}
+@media(max-width:900px){.low{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.low{grid-template-columns:1fr}.low2{display:none}#oold{display:block}}
 #ddlg{width:760px;padding:0;overflow:hidden}#ddlg[open]{display:flex;flex-direction:column}
 #ddlg .vh{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}#ddlg h3{margin:0;font-size:21px;outline:0;min-width:140px;text-align:center}
 #ddlg .vh button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:7px 13px;font:inherit;font-weight:600;cursor:pointer;white-space:nowrap}#ddlg .vh #dda{margin-left:auto;background:var(--g);border-color:var(--g);color:#fff}
@@ -291,7 +291,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
     <div id="mbw" class="mbw"></div><div id="mbd" class="mbd"></div><div class="wk hd"><div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div></div>
     <div id="grid"></div></section>
   <div class="low"><div class="low2"><section class="card" id="ocd"><div class="hd2"><h2 id="oh"></h2><select id="omy" aria-label="반 고르기"></select></div><div id="oday"></div></section>
-  <section class="card" id="agd"><h2>생활지도 중점</h2><ul class="agl" id="ag1"></ul><h2>업무 상시 안내</h2><ul class="agl" id="ag2"></ul></section></div>
+  <section class="card" id="agd"><div class="hd2"><h2>생활지도 중점</h2><a id="agl" target="_blank" rel="noopener" hidden>시트에서 고치기 ›</a></div><ul class="agl" id="ag1"></ul><h2>업무 상시 안내</h2><ul class="agl" id="ag2"></ul></section></div>
   <section class="card" id="oold"><div class="hd2"><h2 id="ih"></h2><a id="go" href="https://pssnue.github.io/daily/" hidden>일일계획 화면으로 보기 ›</a></div><div id="items"></div></section>
   <section class="card" id="ncd"><h2>다가오는 일정</h2><div id="next"></div><div class="tr"><h2>출장</h2><div id="trip"></div></div><div class="tr lk"><h2>상시 안내</h2><p style="margin:4px 0"><a id="lg1">생활지도 중점</a> · <a id="lg2">업무 상시 안내</a></p></div><p class="note" style="margin-top:10px">* 학사일정 운영상 변경될 수 있음</p></section></div>
 </main></div>
@@ -491,7 +491,7 @@ function day(){
  {const a0=add(sel,-D(sel).getDay());for(let i=0;i<7;i++){const k=add(a0,i),z=DAYS[k];if(k!==sel&&z&&/아여발/.test(z.label||'')&&z.ijak&&z.ijak.replace(/[\/\s]/g,'')){const w=D(k);vl.push(['아여발',fmt2(z.ijak),(w.getMonth()+1)+'.'+w.getDate()+'.('+W[w.getDay()]+') 발표']);break}}}
  $('vh').textContent=lab+(vl.some(v=>/아여발/.test(v[0]))?' 봉사·아여발·이작전':' 봉사·이작전');
  meal1();$('vol').innerHTML=vl.length?vl.map(v=>`<dt>${esc(v[0])}${v[2]?'<small class="vd">'+esc(v[2])+'</small>':''}</dt><dd>${esc(v[1])}</dd>`).join(''):'<dd>등록된 명단이 없습니다.</dd>';
- const up=EV.filter(e=>e.s>=TODAY).sort(ord).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0),ks=[...new Set(up.map(e=>e.s))].slice(0,6);
+ const up=EV.filter(e=>e.s>=TODAY).sort(ord).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0),ks=[...new Set(up.map(e=>e.s))].slice(0,4);
  $('next').innerHTML=ks.length?ks.map(k=>`<div class="nt"><b>${k.slice(0,4)!==TODAY.slice(0,4)?'<small>'+k.slice(0,4)+'.</small>':''}${+k.slice(5,7)}.${+k.slice(8)}.(${W[D(k).getDay()]})${k===TODAY?'<em class="ntd">오늘</em>':''}</b><span>${up.filter(e=>e.s===k).map(e=>(e.h?'<mark>'+esc(e.h)+'</mark> ':'')+hlk(e.t)).join('\n')}</span></div>`).join(''):'<p class="mt">다가오는 일정이 없습니다.</p>'}
 function nextYm(m,n){const d=D(m+'-01');d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)}
 function go(n){ym=nextYm(ym,n);show()}
@@ -858,16 +858,19 @@ function ttdraw(){if(TAB!=='tt')return;if(!BK){$('ttb').innerHTML='<p class="mt"
 $('ttg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{LSX.setItem('ttg',b.dataset.g)}catch(x){}ttdraw()};$('ttm').onchange=ttdraw;
 /* 생활지도 중점·업무 상시 안내: 일일계획 화면과 같은 자료(일일계획 앱스스크립트, 시트 '상시안내' 탭) */
 const DAILY='https://script.google.com/macros/s/AKfycbxdxjjYM6Y1X4hhN-Yq82pnBL0nRox136keJcrcFd8KSTVWmBDmY4B8RhvMd04kEpFCMw/exec';let AD=null;
-const adli=a=>a&&a.length?a.map(l=>'<li>'+hlk(l)+'</li>').join(''):'<li>등록된 내용이 없습니다.</li>';
-async function adget(){if(AD)return AD;const ts=TABS.filter(Boolean).sort(),d=ts.includes(sel)?sel:(ts.filter(t=>t<=sel).pop()||ts[0]);if(!d)throw new Error('날짜 탭이 없습니다');
+const adrun=r=>{const y=(/^#[0-9a-f]{6}$/.test(r.c||'')?'color:'+r.c+';':'')+(r.b?'font-weight:700;':'')+(r.u||r.s?'text-decoration:'+(r.u?'underline ':'')+(r.s?'line-through':'')+';':'');const h=/^https?:/i.test(r.k||'')?'<a class="ul" href="'+esc(r.k)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a>':r.c?esc(r.t):hlk(r.t);return y?'<span style="'+y+'">'+h+'</span>':h};
+const adli=a=>a&&a.length?a.map(l=>'<li>'+(Array.isArray(l)?l.map(adrun).join(''):hlk(l))+'</li>').join(''):'<li>등록된 내용이 없습니다.</li>';
+async function adget(f){if(AD&&!f)return AD;try{const j=await (await fetch(API+'?api=guide',{credentials:'omit',cache:'no-store'})).json();if(j&&!j.error&&(j.guide||[]).length+(j.always||[]).length)return AD=j}catch(x){}if(AD)return AD;
+ const ts=TABS.filter(Boolean).sort(),d=ts.includes(sel)?sel:(ts.filter(t=>t<=sel).pop()||ts[0]);if(!d)throw new Error('날짜 탭이 없습니다');
  for(const t of [d,ts.find(t=>t>=year()+'-03-01'),year()+'-03-02']){if(!t)continue;const j=await (await fetch(DAILY+'?api=day&d='+t,{credentials:'omit'})).json(),x=j&&(j.data||j);if(x&&!j.error&&((x.guide||[]).length||(x.always||[]).length))return AD=x}
  throw new Error('')}
 async function always(k){$('at').textContent=k==='guide'?'생활지도 중점':'업무 상시 안내';$('ab').innerHTML='<li>불러오는 중…</li>';$('adlg').showModal();
  try{$('ab').innerHTML=adli((await adget())[k])}catch(x){$('ab').innerHTML='<li>불러오지 못했습니다. 일일계획 화면에서 확인해 주세요.</li>'}}
-function agshow(a){$('ag1').innerHTML=adli(a.guide);$('ag2').innerHTML=adli(a.always)}
+function agshow(a){$('ag1').innerHTML=adli(a.guide);$('ag2').innerHTML=adli(a.always);if(a.gid!=null){$('agl').href='https://docs.google.com/spreadsheets/d/1P5qqeyTZkwr9ToG20st4duhF24v3YjkC8GOfq6_U1Xk/edit#gid='+a.gid;$('agl').hidden=false}}
 (async()=>{let old=null;try{old=JSON.parse(LSX.getItem('agd')||'null')}catch(x){}if(old)agshow(old);else $('ag1').innerHTML=$('ag2').innerHTML='<li>불러오는 중…</li>';
- for(let n=0;n<4;n++){await new Promise(r=>setTimeout(r,n?5000:2000));try{const a=await adget();agshow(a);try{LSX.setItem('agd',JSON.stringify({guide:a.guide,always:a.always}))}catch(x){}return}catch(x){}}
+ for(let n=0;n<4;n++){await new Promise(r=>setTimeout(r,n?5000:1200));try{const a=await adget();agshow(a);try{LSX.setItem('agd',JSON.stringify({guide:a.guide,always:a.always,gid:a.gid}))}catch(x){}return}catch(x){}}
  if(!old)$('ag1').innerHTML=$('ag2').innerHTML='<li>불러오지 못했습니다. 일일계획 화면에서 확인해 주세요.</li>'})();
+setInterval(()=>{if(!document.hidden&&TAB==='cal')adget(1).then(agshow).catch(()=>{})},300000);
 $('lg1').onclick=()=>always('guide');$('lg2').onclick=()=>always('always');
 /* ── 여러 날 한꺼번에 예약 ── 날짜를 붙여 넣고 교실·시간·사용을 고르면, 날짜마다 겹침을 미리 보여 주고 되는 날만 한 번에 저장 */
 let MB=null,MBK='',msel=[],mt=0;
