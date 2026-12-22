@@ -475,6 +475,12 @@ function pop(d,at){const p=$('pop'),A=shown(),es=A.filter(e=>e.s<=d&&d<=e.e).sor
 $('pop').onclick=e=>{if(e.target.closest('.px')){$('pop').hidden=true;return}const b=e.target.closest('.ev');if(b){$('pop').hidden=true;edit(EV.concat(DL).find(x=>x.id==b.dataset.id))}};
 document.addEventListener('mousedown',e=>{if(!$('pop').hidden&&!e.target.closest('#pop'))$('pop').hidden=true});document.addEventListener('keydown',e=>{if(e.key==='Escape')$('pop').hidden=true});addEventListener('scroll',()=>{$('pop').hidden=true},{passive:true});
 $('flw').onclick=()=>{FLOW=!FLOW;try{localStorage.setItem('flow',FLOW?'1':'0')}catch(x){}if(FLOW){ym=TODAY.slice(0,7)}cal()};
+let UPB=1;
+function upto(){let m=TODAY.slice(0,7);while(MEM[nextYm(m,1)])m=nextYm(m,1);return m}
+async function upfill(){let m=TODAY.slice(0,7);for(let i=0;i<7;i++,m=nextYm(m,1)){
+  if(!MEM[m]){try{const r=await call('soft',m)||await call('load',m);if(r&&put(r))draw()}catch(x){}if(!MEM[m])break}
+  if(new Set(EV.filter(e=>e.s>=TODAY&&e.s.slice(0,7)<=m).map(e=>e.s)).size>=4)break}UPB=0;day()}
+setTimeout(upfill,2500);
 function day(){
  const d=D(sel),x=DAYS[sel],lab=(d.getMonth()+1)+'월 '+d.getDate()+'일('+W[d.getDay()]+')';
  $('dn').textContent=+TODAY.slice(8);$('dw').textContent=TODAY.slice(0,4)+'년 '+(+TODAY.slice(5,7))+'월 '+W[D(TODAY).getDay()]+'요일';{const z=DAYS[TODAY];$('ds').textContent=z&&z.no?'수업일 '+z.no+(z.total?' / '+z.total:''):''}
@@ -490,8 +496,8 @@ function day(){
  {const a0=add(sel,-D(sel).getDay());for(let i=0;i<7;i++){const k=add(a0,i),z=DAYS[k];if(k!==sel&&z&&/아여발/.test(z.label||'')&&z.ijak&&z.ijak.replace(/[\/\s]/g,'')){const w=D(k);vl.push(['아여발',fmt2(z.ijak),(w.getMonth()+1)+'.'+w.getDate()+'.('+W[w.getDay()]+') 발표']);break}}}
  $('vh').textContent=lab+(vl.some(v=>/아여발/.test(v[0]))?' 봉사·아여발·이작전':' 봉사·이작전');
  meal1();$('vol').innerHTML=vl.length?vl.map(v=>`<dt>${esc(v[0])}${v[2]?'<small class="vd">'+esc(v[2])+'</small>':''}</dt><dd>${esc(v[1])}</dd>`).join(''):'<dd>등록된 명단이 없습니다.</dd>';
- const up=EV.filter(e=>e.s>=TODAY).sort(ord).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0),ks=[...new Set(up.map(e=>e.s))].slice(0,4);
- $('next').innerHTML=ks.length?ks.map(k=>`<div class="nt"><b>${k.slice(0,4)!==TODAY.slice(0,4)?'<small>'+k.slice(0,4)+'.</small>':''}${+k.slice(5,7)}.${+k.slice(8)}.(${W[D(k).getDay()]})${k===TODAY?'<em class="ntd">오늘</em>':''}</b><span>${up.filter(e=>e.s===k).map(e=>(e.h?'<mark>'+esc(e.h)+'</mark> ':'')+hlk(e.t)).join('\n')}</span></div>`).join(''):'<p class="mt">다가오는 일정이 없습니다.</p>'}
+ const um=upto(),up=EV.filter(e=>e.s>=TODAY&&e.s.slice(0,7)<=um).sort(ord).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0),ks=[...new Set(up.map(e=>e.s))].slice(0,4);
+ $('next').innerHTML=ks.length?ks.map(k=>`<div class="nt"><b>${k.slice(0,4)!==TODAY.slice(0,4)?'<small>'+k.slice(0,4)+'.</small>':''}${+k.slice(5,7)}.${+k.slice(8)}.(${W[D(k).getDay()]})${k===TODAY?'<em class="ntd">오늘</em>':''}</b><span>${up.filter(e=>e.s===k).map(e=>(e.h?'<mark>'+esc(e.h)+'</mark> ':'')+hlk(e.t)).join('\n')}</span></div>`).join(''):'<p class="mt">'+(UPB?'불러오는 중…':'다가오는 일정이 없습니다.')+'</p>'}
 function nextYm(m,n){const d=D(m+'-01');d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)}
 function go(n){ym=nextYm(ym,n);show()}
 let seq=0,busy=0;
