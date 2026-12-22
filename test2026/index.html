@@ -205,6 +205,7 @@ dialog .bt{position:sticky;bottom:-20px;background:#fff;padding:10px 0 4px;z-ind
  .qr{left:8px;right:8px;width:auto;top:96px}.rcp{left:8px!important;right:8px;width:auto}
 }
 .mbw,.mbd,.mbr{display:none}
+label .lh{font-weight:400;color:#5d6963;font-size:12.5px;margin-left:4px;white-space:nowrap}
 @media (max-height:780px){dialog{padding:14px 18px}dialog label{margin:6px 0 3px}dialog textarea{min-height:52px}dialog h3{font-size:16px}.dh{margin-bottom:6px}dialog .bt{bottom:-14px;margin-top:10px}}
 </style>
 <style>
@@ -328,7 +329,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
 <div class="two" id="fdt"><div><label for="fs">날짜</label><input id="fs" type="date"></div><div><label for="fe">끝나는 날 (하루면 비움)</label><input id="fe" type="date"></div></div>
 <label class="fmw" id="fmw"><input type="checkbox" id="fmany"> 여러 날 한꺼번에 넣기 <small>매주 반복되는 일정 (예: 1인1악기)</small></label>
 <div id="fmx" hidden><div class="fwbox"><div class="fwh">매주 반복되는 날짜 만들기</div><div class="fwr">매주 <select id="fwd"><option value="1">월</option><option value="2">화</option><option value="3">수</option><option value="4">목</option><option value="5">금</option></select>요일 <span class="fwg"><input id="fw1" type="date" aria-label="시작"> ~ <input id="fw2" type="date" aria-label="끝"></span></div><button type="button" id="fwf">↓ 아래 목록에 날짜 채우기</button></div>
-<label for="fds">날짜 (한 줄에 하나 · 시트에서 복사해 붙여 넣어도 됨 · 뺄 날은 뒤에 X)</label><textarea id="fds" placeholder="예) 3/24&#10;3/31&#10;4.7. X&#10;2027. 4. 14(수)"></textarea>
+<label for="fds">날짜 <small class="lh">한 줄에 하나 · 뺄 날은 뒤에 X</small></label><textarea id="fds" placeholder="예) 3/24&#10;3/31&#10;4.7. X&#10;2027. 4. 14(수)"></textarea>
 <p class="note" id="fdp"></p></div>
 <label for="fh">시간 (종일이면 비움)</label><input id="fh" placeholder="예: 15:30">
 <div id="dx"><label>구분</label><div class="pick three"><label><input type="radio" name="wh" value="전체">전체</label><label><input type="radio" name="wh" value="교사">교사</label><label><input type="radio" name="wh" value="학생">학생</label></div>
