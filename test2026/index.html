@@ -291,7 +291,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
     <div id="mbw" class="mbw"></div><div id="mbd" class="mbd"></div><div class="wk hd"><div class="sun">일</div><div>월</div><div>화</div><div>수</div><div>목</div><div>금</div><div class="sat">토</div></div>
     <div id="grid"></div></section>
   <div class="low"><div class="low2"><section class="card" id="ocd"><div class="hd2"><h2 id="oh"></h2><select id="omy" aria-label="반 고르기"></select></div><div id="oday"></div></section>
-  <section class="card" id="agd"><div class="hd2"><h2>생활지도 중점</h2><a id="agl" target="_blank" rel="noopener" hidden>시트에서 고치기 ›</a></div><ul class="agl" id="ag1"></ul><h2>업무 상시 안내</h2><ul class="agl" id="ag2"></ul></section></div>
+  <section class="card" id="agd"><h2>생활지도 중점</h2><ul class="agl" id="ag1"></ul><h2>업무 상시 안내</h2><ul class="agl" id="ag2"></ul></section></div>
   <section class="card" id="oold"><div class="hd2"><h2 id="ih"></h2><a id="go" href="https://pssnue.github.io/daily/" hidden>일일계획 화면으로 보기 ›</a></div><div id="items"></div></section>
   <section class="card" id="ncd"><h2>다가오는 일정</h2><div id="next"></div><div class="tr"><h2>출장</h2><div id="trip"></div></div><div class="tr lk"><h2>상시 안내</h2><p style="margin:4px 0"><a id="lg1">생활지도 중점</a> · <a id="lg2">업무 상시 안내</a></p></div><p class="note" style="margin-top:10px">* 학사일정 운영상 변경될 수 있음</p></section></div>
 </main></div>
@@ -875,9 +875,9 @@ async function adget(f){if(AD&&!f)return AD;try{const j=await (await fetch(API+'
  throw new Error('')}
 async function always(k){$('at').textContent=k==='guide'?'생활지도 중점':'업무 상시 안내';$('ab').innerHTML='<li>불러오는 중…</li>';$('adlg').showModal();
  try{$('ab').innerHTML=adli((await adget())[k])}catch(x){$('ab').innerHTML='<li>불러오지 못했습니다. 일일계획 화면에서 확인해 주세요.</li>'}}
-function agshow(a){$('ag1').innerHTML=adli(a.guide);$('ag2').innerHTML=adli(a.always);if(a.gid!=null){$('agl').href='https://docs.google.com/spreadsheets/d/1P5qqeyTZkwr9ToG20st4duhF24v3YjkC8GOfq6_U1Xk/edit#gid='+a.gid;$('agl').hidden=false}}
+function agshow(a){$('ag1').innerHTML=adli(a.guide);$('ag2').innerHTML=adli(a.always);}
 (async()=>{let old=null;try{old=JSON.parse(LSX.getItem('agd')||'null')}catch(x){}if(old)agshow(old);else $('ag1').innerHTML=$('ag2').innerHTML='<li>불러오는 중…</li>';
- for(let n=0;n<4;n++){await new Promise(r=>setTimeout(r,n?5000:1200));try{const a=await adget();agshow(a);try{LSX.setItem('agd',JSON.stringify({guide:a.guide,always:a.always,gid:a.gid}))}catch(x){}return}catch(x){}}
+ for(let n=0;n<4;n++){await new Promise(r=>setTimeout(r,n?5000:1200));try{const a=await adget();agshow(a);try{LSX.setItem('agd',JSON.stringify({guide:a.guide,always:a.always}))}catch(x){}return}catch(x){}}
  if(!old)$('ag1').innerHTML=$('ag2').innerHTML='<li>불러오지 못했습니다. 일일계획 화면에서 확인해 주세요.</li>'})();
 setInterval(()=>{if(!document.hidden&&TAB==='cal')adget(1).then(agshow).catch(()=>{})},300000);
 $('lg1').onclick=()=>always('guide');$('lg2').onclick=()=>always('always');
