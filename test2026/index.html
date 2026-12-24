@@ -218,7 +218,16 @@ dialog .bt{position:sticky;bottom:-20px;background:#fff;padding:10px 0 4px;z-ind
 .low2 h2{white-space:nowrap}.low2 .hd2{display:flex;flex-wrap:wrap;gap:6px 10px;justify-content:space-between;align-items:center}.low2 .hd2 select{width:auto;max-width:130px;flex:none}.nt{grid-template-columns:minmax(80px,max-content) 1fr}.nt b{white-space:nowrap}#oday h4{margin:12px 0 2px;font-size:13.5px;color:var(--g)}#omy{border:1px solid var(--line);border-radius:7px;padding:4px 6px;font:inherit;font-size:13px;background:#fff}
 .or{display:grid;grid-template-columns:52px 1fr;gap:8px;align-items:start;padding:7px 0;border-top:1px solid var(--line);font-size:14px}.or small{color:#5d6963}.or>b{font-size:13px;color:var(--g)}
 button.or{width:100%;border:0;border-top:1px solid var(--line);background:none;text-align:left;font-family:inherit;color:inherit;cursor:pointer}button.or:not([disabled]):hover{background:#f6f8fb}.or .wh{justify-self:start;border-radius:5px;padding:1px 7px;font-size:12.5px;color:inherit}.or .w1{background:var(--wt-bg)}.or .w2{background:var(--ws-bg)}.or .w3{background:var(--wa-bg)}.or .wm{background:#e3f1e5}
-.ntd{font-style:normal;font-size:11.5px;color:#8a6d1d;margin-left:4px}.vgo{margin:14px 0 0;text-align:right;font-size:13.5px}
+.ntd{font-style:normal;font-size:11.5px;color:#8a6d1d;margin-left:4px}.vgo{margin:14px 0 0;display:flex;gap:16px;justify-content:flex-end;align-items:center;flex-wrap:wrap;font-size:13.5px}.vgo button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
+.links button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;color:var(--ink);font:600 14px/inherit inherit;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}.links button:hover{background:var(--g2)}.links button small{display:block;font-weight:400;color:var(--sub);font-size:12px}
+/* 출력 (A4 한 장): 한글 양식 'pdf출력기준양식'과 같은 칸 나눔. 화면에서는 보이지 않음 */
+#prt{position:absolute;left:-9999px;top:0;width:176mm;color:#000;background:#fff;font-family:'함초롬바탕','HCR Batang','바탕',Batang,'Noto Serif KR','Noto Serif CJK KR',serif;font-size:10pt;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere}
+#prt table{border-collapse:collapse;width:100%;table-layout:fixed}#prt td{padding:1mm 1.2mm;vertical-align:middle;text-align:center;border:.12mm solid #000}
+#prt .o{border:.45mm solid #000}#prt .pmn{border:.45mm solid #000}#prt .pvs{font-size:9pt}#prt .pvs td{padding:.5mm 1mm;height:4.6mm;line-height:1.25}#prt .pvs tr:first-child td{border-top:0}#prt .pvs tr:last-child td{border-bottom:0}#prt .pvs td:first-child{border-left:0}#prt .pvs td:last-child{border-right:0}#prt .g{background:#e5e5e5;-webkit-print-color-adjust:exact;print-color-adjust:exact}#prt .ptp{border-top:.12mm dashed #000}#prt .pbt{border-bottom:.12mm dashed #000}
+#prt .phd{display:flex;align-items:center;gap:3mm;padding:1mm 1.5mm}#prt .phd img{width:16mm;height:16mm;flex:none}#prt .phd div{flex:1;text-align:center}#prt .phd b{display:block;font:400 21pt/1.3 'HY울릉도M','HYwulM','함초롬돋움','맑은 고딕',sans-serif}#prt .phd i{font-style:normal;font-size:9.5pt;font-weight:700}#prt .phd table{width:36mm;flex:none;font-size:9pt}#prt .phd table td{padding:.4mm}
+#prt .dt{font-size:15pt;font-weight:700;padding:.8mm}#prt .cl{font-size:11pt;font-weight:700;letter-spacing:.3em;padding:2.4mm}
+#prt .bd td{vertical-align:top;text-align:left;height:112mm;padding:2mm 1.8mm;font-size:var(--pf,11pt);line-height:1.45}#prt .bd td+td,#prt .ch td+td{border-left:.12mm dashed #000}#prt .bx{border-top:.12mm solid #000;border-bottom:.12mm solid #000;margin:0 1.2mm 2mm;font-size:.91em}#prt .bx b{display:block;text-align:center;background:#ffeae0;font-size:1.1em;-webkit-print-color-adjust:exact;print-color-adjust:exact}#prt .bx p{margin:0;padding-left:3.2mm;text-indent:-2mm}
+#prt .pi{margin:0 0 .45em;break-inside:avoid}#prt .pi b{font-weight:400;display:block;padding-left:2.4mm;text-indent:-2.4mm}#prt .pi span{display:block;padding-left:5mm;text-indent:-2.2mm}#prt .l{text-align:left}
 @media(max-width:900px){.low{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:760px){.low{grid-template-columns:1fr}.low2{display:none}#oold{display:block}}
 #ddlg{width:760px;padding:0;overflow:hidden}#ddlg[open]{display:flex;flex-direction:column}
 #ddlg .vh{display:flex;align-items:center;gap:8px;padding:14px 18px;border-bottom:1px solid var(--line)}#ddlg h3{margin:0;font-size:21px;outline:0;min-width:140px;text-align:center}
@@ -273,6 +282,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
   <nav class="card links"><h2>바로가기</h2>
     <a href="https://docs.google.com/spreadsheets/d/1P5qqeyTZkwr9ToG20st4duhF24v3YjkC8GOfq6_U1Xk/edit" target="_blank" rel="noopener">일일업무계획 시트<small>원본, 직접 입력할 때</small></a>
     <a href="https://pssnue.github.io/daily/" target="_blank" rel="noopener">일일계획 화면<small>집에서 볼 때</small></a>
+    <button type="button" id="prb">일일업무계획 출력<small id="prs"></small></button>
   </nav>
 </aside>
 <main class="main" id="mn">
@@ -498,7 +508,7 @@ function day(){
  $('dn').textContent=+TODAY.slice(8);$('dw').textContent=TODAY.slice(0,4)+'년 '+(+TODAY.slice(5,7))+'월 '+W[D(TODAY).getDay()]+'요일';{const z=DAYS[TODAY];$('ds').textContent=z&&z.no?'수업일 '+z.no+(z.total?' / '+z.total:''):''}
  $('ih').textContent=lab+' 주요 안내';$('vh').textContent=lab+' 봉사·이작전';
  const o={'전체':1,'교사':2,'학생':3};
- $('go').hidden=!x;$('go').href=VIEW+'?d='+sel;
+ $('prs').textContent=lab+(x?'':' · 일일계획이 없는 날');$('go').hidden=!x;$('go').href=VIEW+'?d='+sel;
  {const r=x&&x.rollSum?`<span>재적 <b>${x.rollSum}</b> <small>(${x.roll.join('·')})</small></span>${x.backSum?`<span>귀국 <b>${x.backSum}</b></span>`:''}${x.all?`<span>총 <b>${x.all}</b></span>`:''}`:'',k=x&&x.care&&x.care.length?`<span>돌봄 <b>${x.care.join('·')}</b></span>`:'',w=x&&x.warn?`<span class="wn">${esc(x.warn)}</span>`:'',e=$('strip'),mh=Object.keys(DAYS).some(k=>k.slice(0,7)===sel.slice(0,7)&&(DAYS[k].rollSum||DAYS[k].warn||(DAYS[k].care&&DAYS[k].care.length)));e.innerHTML=w||r||k?w+(r||k?`<span style="font-weight:700">${lab}</span>`:'')+r+k:`<span style="font-weight:700">${lab}</span><span style="color:var(--sub)">재적·돌봄 정보가 없는 날</span>`;e.hidden=!(w||r||k||mh)}
  const it=DL.filter(v=>v.days.includes(sel)).sort((a,b)=>o[a.w]-o[b.w]||tk(a.h)-tk(b.h));
  $('items').innerHTML=it.length?it.map(i=>`<button class="it${i.pend===1?' pend':''}" data-id="${i.id}" title="눌러서 고치기"><span class="wh w${({교사:1,학생:2,전체:3})[i.w]}">${i.w}</span><span class="tm">${esc(i.h)}</span><span><span class="ti">${esc(i.t)}</span>${i.pend===1?'<em class="pd">저장 중</em>':''}<br><span class="de">${dropTime(lines(i.b),i.h).map(l=>(NEWIT.test(l)?'':'· ')+hlk(l)).concat(i.note?['<b>'+hlk(i.note)+'</b>']:[]).join('\n')}</span></span></button>`).join(''):'<p class="mt">'+(x||!MEM[sel.slice(0,7)]?(x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'이 날은 등록된 안내가 없습니다.':'불러오는 중…'):'이 날은 아직 일일계획이 없습니다.')+'</p>';
@@ -628,14 +638,56 @@ function vdraw(f){if(!f&&!$('ddlg').open)return;if(!seen(VD))VD=sel;const d=D(VD
  $('ddt2').textContent=(d.getMonth()+1)+'월 '+d.getDate()+'일('+W[d.getDay()]+')';
  const m=EV.filter(e=>e.s<=VD&&VD<=e.e).sort(ord),l=DL.filter(e=>e.days.includes(VD)).sort(ord),
   no=!MEM[VD.slice(0,7)]?'불러오는 중…':x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'등록된 일일계획이 없습니다.':'아직 일일계획이 없는 날입니다.';
- const h=(m.length?'<h4>월중 행사</h4>'+m.map(vrow).join(''):'')+'<h4>일일계획</h4>'+(l.length?l.map(vrow).join(''):'<p class="mt">'+no+'</p>')+(x?'<p class="vgo"><a href="'+VIEW+'?d='+VD+'" target="_blank" rel="noopener">일일계획 화면으로 보기 ›</a></p>':'');
+ const h=(m.length?'<h4>월중 행사</h4>'+m.map(vrow).join(''):'')+'<h4>일일계획</h4>'+(l.length?l.map(vrow).join(''):'<p class="mt">'+no+'</p>')+(x?'<p class="vgo"><a href="'+VIEW+'?d='+VD+'" target="_blank" rel="noopener">일일계획 화면으로 보기 ›</a><button type="button" class="vpr">일일업무계획 출력</button></p>':'');
  if(h!==VH){VH=h;$('dbd2').innerHTML=h}}
+// ── 일일업무계획 출력 ── 금일 업무 = 월중 행사 + 일일계획, 공지 사항 = [협조]·[안내]·[예고]·[참여] 붙은 일일계획 + 다가오는 일정
+const BOSS={2026:'장윤정',2027:'김연진'};   // 결재란 부장 (학년도마다 한 줄 추가, 없으면 빈칸)
+const PNOTE=/^\[(협조|안내|예고|참여|공지|제출)/;
+function phtml(d,x,z,a){const D0=D(d),sy=+d.slice(0,4)-(+d.slice(5,7)<3?1:0),nl=t=>esc(String(t||'').trim()).replace(/\n/g,'<br>'),
+  M=EV.filter(e=>e.s<=d&&d<=e.e).sort(ord),L=DL.filter(e=>e.days.includes(d)&&e.pend!==1).sort(ord),
+  pi=(t,h,ls)=>`<div class="pi"><b>* ${esc(t)}${h&&!t.includes(h)?' ('+esc(h)+')':''}</b>${ls.map(l=>'<span>'+(/^[-·•*※▶○]/.test(l)?esc(l.replace(/^[·•]\s*/,'- ')):'- '+esc(l))+'</span>').join('')}</div>`,
+  di=e=>pi(e.t,e.h,dropTime(lines(e.b),e.h).concat(e.note?[e.note]:[])),
+  // 월중 행사와 같은 일일계획이 있으면 세부 내용이 있는 일일계획 쪽을 씀 (한 칸에 여러 행사를 적은 줄은 그대로 둠)
+  mu=M.filter(m=>!L.some(e=>!PNOTE.test(e.full)&&twin(e.t,m.t))),
+  up=[];for(const e of EV.filter(e=>e.s>d&&(D(e.s)-D0)/864e5<=14).sort((p,q)=>p.s<q.s?-1:p.s>q.s?1:ord(p,q))){let u=up.find(v=>v[0]===e.s);if(!u){if(up.length>=4)break;up.push(u=[e.s,[]])}u[1].push(e.t+(e.h&&!e.t.includes(e.h)?'('+e.h+')':''))}
+  const left=mu.map(m=>pi(m.t,m.h,[])).concat(L.filter(e=>!PNOTE.test(e.full)).map(di)),right=L.filter(e=>PNOTE.test(e.full)).map(di);
+  if(up.length)right.push('<div class="pi"><b>* 다가오는 일정</b>'+up.map(u=>`<span>- ${+u[0].slice(5,7)}.${+u[0].slice(8)}.(${W[D(u[0]).getDay()]}) ${esc(u[1].join(', '))}</span>`).join('')+'</div>');
+  const box=(t,l)=>l&&l.length?`<div class="bx"><b>${t}</b>${l.map(i=>'<p>· '+(Array.isArray(i)?i.map(adrun).join(''):esc(i))+'</p>').join('')}</div>`:'',
+  nm2=t=>{const q=String(t||'').split(/\s*[\/\n]\s*/).map(v=>v.trim()).filter(Boolean),o=[];for(let i=0;i<q.length;i++)o.push(/^\d-\d$/.test(q[i])&&q[i+1]&&!/^\d/.test(q[i+1])?q[i]+' '+q[++i]:q[i]);return o.map(v=>'<span style="white-space:nowrap">'+esc(v)+'</span>').join(', ')},
+  bk=z&&z.back||[],r=x.roll||[],vs=[['녹색',x.green],['준비물실',x.prep],['책누리',x.book],[x.label||'이작전',x.ijak]];
+  return `<table class="pmn"><colgroup><col style="width:10.5mm"><col style="width:13mm"><col><col style="width:14.6mm">${'<col style="width:10.4mm">'.repeat(7)}</colgroup>
+<tr><td colspan="11" class="o" style="padding:0"><div class="phd"><img src="${$('dlogo').src}" alt=""><div><b>일일 업무 계획</b><i>▣ 서로 존중하며 함께 성장하는 행복학교 ▣</i></div><table><tr><td rowspan="2" style="width:6mm">결<br><br>재</td><td>부장</td><td>교감</td></tr><tr><td style="height:12mm">${BOSS[sy]||''}</td><td style="vertical-align:top;font-size:7.5pt">&lt;전결&gt;</td></tr></table></div></td></tr>
+<tr><td colspan="11" class="g dt">${D0.getFullYear()}년&nbsp; ${D0.getMonth()+1}월&nbsp; ${D0.getDate()}일 (${W[D0.getDay()]})</td></tr>
+<tr class="ch"><td colspan="3" class="cl">금일업무</td><td colspan="8" class="cl">공지사항</td></tr>
+<tr class="bd"><td colspan="3">${box('생활지도 중점',a&&a.guide)}${left.join('')||'<div class="pi">등록된 업무가 없습니다.</div>'}</td><td colspan="8">${box('업무 상시 안내',a&&a.always)}${right.join('')}</td></tr>
+<tr><td rowspan="2" class="g">수업<br>일수</td><td colspan="2" class="g pbt">1G ~ 6G</td><td rowspan="2" class="g">재적<br>현황</td>${['1G','2G','3G','4G','5G','6G','계'].map(t=>'<td class="g pbt">'+t+'</td>').join('')}</tr>
+<tr><td colspan="2" class="ptp">${x.no?x.no+(x.total?'/'+x.total:''):''}</td>${[0,1,2,3,4,5].map(i=>`<td class="ptp">${r[i]||''}${bk[i]?'<br>('+bk[i]+')':''}</td>`).join('')}<td class="ptp">${x.rollSum||''}${x.backSum?'<br>('+x.backSum+')':''}</td></tr>
+<tr><td class="g">봉사</td><td colspan="2" style="padding:0"><table class="pvs"><colgroup><col style="width:15mm"><col></colgroup>${vs.map(v=>`<tr><td class="g">${esc(v[0])}</td><td class="l">${nm2(v[1])}</td></tr>`).join('')}</table></td><td class="g">돌봄</td><td colspan="7">${(x.care||[]).map((c,i)=>(x.care.length>1?'돌봄'+(i+1)+' ':'')+c+'명').join(' &nbsp;·&nbsp; ')}</td></tr>
+<tr><td rowspan="2" class="g">공문</td><td class="g pbt">오늘</td><td colspan="9" class="l pbt" style="height:7.5mm"></td></tr><tr><td class="g ptp">내일</td><td colspan="9" class="l ptp" style="height:7.5mm"></td></tr>
+<tr><td class="g">근무<br>상황</td><td colspan="10" class="l" style="height:11mm">${x.trip&&x.trip.length?'출장: '+x.trip.map(esc).join(' / '):''}</td></tr></table>`}
+let PRB=0;
+async function pprint(d){if(PRB)return;const x=DAYS[d];if(!x){msg('이 날은 일일계획이 없어 출력할 수 없습니다.');return}if(!x.std){msg('일일계획 양식이 다른 날이라 출력할 수 없습니다. 시트에서 출력해 주세요.');return}
+ PRB=1;msg('출력 화면을 준비하고 있습니다…');
+ try{const lim=(p,n)=>Promise.race([p,new Promise(r=>setTimeout(()=>r(null),n))]);
+  const nx=nextYm(d.slice(0,7),1);
+  const[a,z]=await Promise.all([lim(adget().catch(()=>null),5000),lim(fetch(DAILY+'?api=day&d='+d,{credentials:'omit'}).then(r=>r.json()).then(j=>j&&!j.error?(j.data||j):null).catch(()=>null),6000),(+d.slice(8)>16&&!MEM[nx])?lim(call('load',nx).then(r=>{if(r)put(r)}).catch(()=>null),6000):0]);
+  let p=$('prt');if(p)p.remove();p=document.createElement('div');p.id='prt';p.innerHTML=phtml(d,DAYS[d]||x,z&&z.date===d?z:null,a);document.body.appendChild(p);
+  try{await p.querySelector('img').decode()}catch(e){}
+  // A4 한 장(위아래 여백 뺀 높이)에 들어갈 때까지 본문 글씨를 조금씩 줄임
+  const mm=p.getBoundingClientRect().width/176;let f=11;while(p.scrollHeight>272*mm&&f>7.5){f-=.25;p.style.setProperty('--pf',f+'pt')}
+  const st=document.createElement('style');st.id='prc';st.textContent='@media print{@page{size:A4 portrait;margin:11mm 17mm 10mm}html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}body>*:not(#prt){display:none!important}#prt{position:static!important}}';document.head.appendChild(st);
+  const T=document.title;document.title='일일업무계획 '+d+'('+W[D(d).getDay()]+')';$('ts').hidden=true;
+  const end=()=>{st.remove();p.remove();document.title=T;removeEventListener('afterprint',end)};addEventListener('afterprint',end);
+  if(window.PTEST)return p;
+  window.print()}
+ catch(e){msg('출력 화면을 만들지 못했습니다. 잠시 뒤 다시 눌러 주세요.')}finally{PRB=0}}
+$('prb').onclick=()=>pprint(sel);
 function vmove(n){VD=add(VD,n);pick(VD);vdraw();$('dbd2').scrollTop=0}
 $('ddp').onclick=()=>vmove(-1);$('ddn').onclick=()=>vmove(1);$('ddx').onclick=()=>$('ddlg').close();
 // 예전처럼 두 번 눌러도 창이 바로 닫히거나 다른 단추가 눌리지 않게, 막 열린 직후의 누름은 넘김
 const vjust=()=>performance.now()-VT<450;
 $('dda').onclick=()=>{if(!vjust())edit(null,VD)};
-$('dbd2').onclick=e=>{const b=e.target.closest('.ved');if(b&&!vjust()){const v=EV.concat(DL).find(x=>x.id==b.dataset.id);if(v)edit(v)}};
+$('dbd2').onclick=e=>{if(e.target.closest('.vpr')){if(!vjust())pprint(VD);return}const b=e.target.closest('.ved');if(b&&!vjust()){const v=EV.concat(DL).find(x=>x.id==b.dataset.id);if(v)edit(v)}};
 $('ddlg').onmousedown=e=>{if(e.target!==$('ddlg')||vjust())return;const r=$('ddlg').getBoundingClientRect();if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)$('ddlg').close()};
 $('ddlg').addEventListener('close',()=>document.body.appendChild($('ts')));
 $('ddlg').addEventListener('keydown',e=>{if(e.target.closest('a'))return;if(e.key==='ArrowLeft')vmove(-1);if(e.key==='ArrowRight')vmove(1)});
