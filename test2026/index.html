@@ -283,6 +283,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
   <div class="card date"><div class="n" id="dn"></div><div class="w" id="dw"></div><div class="s" id="ds"></div></div>
   <div class="card" id="dcard" title="두 번 눌러 교장·교감선생님 강조사항 넣기·고치기"><h2>강조사항</h2><div class="emp" id="emp"></div></div>
   <div class="card"><h2>제출·마감 할 일 <small class="hs">3주 안</small></h2><div id="todo"></div></div>
+  <section class="card" id="mmc"><h2><label for="mm">내 메모</label></h2><textarea id="mm" rows="4" spellcheck="false"></textarea></section>
   <div class="card"><h2 id="mh">급식</h2><div id="meal"></div></div>
   <div class="card"><h2 id="vh">봉사·이작전</h2><dl id="vol"></dl></div>
   <nav class="card links"><h2>바로가기</h2>
@@ -290,7 +291,6 @@ body{word-break:keep-all;overflow-wrap:anywhere}
     <a href="https://pssnue.github.io/daily/" target="_blank" rel="noopener">일일계획 화면<small>집에서 볼 때</small></a>
     <button type="button" id="prb">일일업무계획 출력<small id="prs"></small></button>
   </nav>
-  <section class="card" id="mmc"><h2><label for="mm">내 메모</label></h2><textarea id="mm" rows="4" spellcheck="false"></textarea></section>
   <button type="button" id="verb"></button>
 </aside>
 <main class="main" id="mn">
@@ -652,7 +652,8 @@ function vdraw(f){if(!f&&!$('ddlg').open)return;if(!seen(VD))VD=sel;const d=D(VD
  if(h!==VH){VH=h;$('dbd2').innerHTML=h}}
 // ── 업데이트 기록 ── 선생님들이 쓰는 기능만 쉬운 말로 적음. 새 버전을 올릴 때 맨 위에 한 줄 추가 (맨 위 번호가 화면의 버전 글씨가 됨)
 const CHANGES=[
-['v59','2026.12.24.',['내 메모: 바로가기 아래에 나만 보는 메모, 적으면 바로 저장']],
+['v60','2026.12.24.',['내 메모를 급식 위로 옮김']],
+['v59','2026.12.24.',['내 메모: 나만 보는 메모, 적으면 바로 저장']],
 ['v58','2026.12.24.',['업데이트 기록 보기','일일업무계획 출력: A4 한 장으로 인쇄하거나 PDF로 저장','월중 행사와 이름이 비슷해도 할 일(제출·신청 등), 학기, 학년·반이 다르면 달력에 둘 다 보임']],
 ['v55','2026.12.23.',['여러 명이 한꺼번에 열어도 기다리지 않도록 개선','일정을 적다가 창 바깥을 잘못 눌러도 적은 내용이 사라지지 않음','화면을 켜 둔 채 날이 바뀌면 저절로 오늘로 맞춤']],
 ['v53','2026.12.22.',['날짜를 누르면 그날 일정을 크게 보여 주는 창','특별실 예약을 교시와 교실이 한눈에 보이는 표로 바꿈','우리 학년, 다가오는 일정, 생활지도 중점·업무 상시 안내를 달력 아래에 나란히','시트에서 바꾼 안내 글씨색이 홈페이지에도 그대로 보임']],
