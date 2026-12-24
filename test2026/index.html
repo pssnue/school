@@ -221,6 +221,7 @@ button.or{width:100%;border:0;border-top:1px solid var(--line);background:none;t
 .ntd{font-style:normal;font-size:11.5px;color:#8a6d1d;margin-left:4px}.vgo{margin:14px 0 0;display:flex;gap:16px;justify-content:flex-end;align-items:center;flex-wrap:wrap;font-size:13.5px}.vgo button{border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 12px;font:inherit;font-weight:600;cursor:pointer}
 .links button{display:block;width:100%;text-align:left;border:0;background:none;padding:8px 10px;border-radius:7px;color:var(--ink);font:600 14px/inherit inherit;font-family:inherit;font-size:14px;font-weight:600;cursor:pointer}.links button:hover{background:var(--g2)}.links button small{display:block;font-weight:400;color:var(--sub);font-size:12px}
 /* 출력 (A4 한 장): 한글 양식 'pdf출력기준양식'과 같은 칸 나눔. 화면에서는 보이지 않음 */
+#mm{display:block;width:100%;box-sizing:border-box;min-height:96px;max-height:420px;resize:none;border:1px solid var(--line);border-radius:8px;padding:9px 10px;font:inherit;font-size:14px;line-height:1.55;color:var(--ink);background:#fffdf2}#mm:focus{outline:2px solid var(--g);outline-offset:1px}
 #ttl{user-select:none;-webkit-user-select:none}
 #verb{border:0;background:none;color:var(--sub);font:inherit;font-size:12.5px;text-decoration:underline;text-underline-offset:3px;padding:6px 10px;cursor:pointer;justify-self:start;align-self:flex-start;text-align:left}
 #chd .cl{max-height:62vh;overflow:auto;padding-right:6px}#chd h4{margin:16px 0 4px;font-size:14.5px}#chd h4:first-child{margin-top:0}#chd h4 small{font-weight:400;color:var(--sub);margin-left:7px;font-size:12.5px}#chd p{margin:3px 0;font-size:13.5px;line-height:1.55;padding-left:.8em;text-indent:-.8em}
@@ -289,6 +290,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
     <a href="https://pssnue.github.io/daily/" target="_blank" rel="noopener">일일계획 화면<small>집에서 볼 때</small></a>
     <button type="button" id="prb">일일업무계획 출력<small id="prs"></small></button>
   </nav>
+  <section class="card" id="mmc"><h2><label for="mm">내 메모</label></h2><textarea id="mm" rows="4" spellcheck="false"></textarea></section>
   <button type="button" id="verb"></button>
 </aside>
 <main class="main" id="mn">
@@ -650,6 +652,7 @@ function vdraw(f){if(!f&&!$('ddlg').open)return;if(!seen(VD))VD=sel;const d=D(VD
  if(h!==VH){VH=h;$('dbd2').innerHTML=h}}
 // ── 업데이트 기록 ── 선생님들이 쓰는 기능만 쉬운 말로 적음. 새 버전을 올릴 때 맨 위에 한 줄 추가 (맨 위 번호가 화면의 버전 글씨가 됨)
 const CHANGES=[
+['v59','2026.12.24.',['내 메모: 바로가기 아래에 나만 보는 메모, 적으면 바로 저장']],
 ['v58','2026.12.24.',['업데이트 기록 보기','일일업무계획 출력: A4 한 장으로 인쇄하거나 PDF로 저장','월중 행사와 이름이 비슷해도 할 일(제출·신청 등), 학기, 학년·반이 다르면 달력에 둘 다 보임']],
 ['v55','2026.12.23.',['여러 명이 한꺼번에 열어도 기다리지 않도록 개선','일정을 적다가 창 바깥을 잘못 눌러도 적은 내용이 사라지지 않음','화면을 켜 둔 채 날이 바뀌면 저절로 오늘로 맞춤']],
 ['v53','2026.12.22.',['날짜를 누르면 그날 일정을 크게 보여 주는 창','특별실 예약을 교시와 교실이 한눈에 보이는 표로 바꿈','우리 학년, 다가오는 일정, 생활지도 중점·업무 상시 안내를 달력 아래에 나란히','시트에서 바꾼 안내 글씨색이 홈페이지에도 그대로 보임']],
@@ -661,6 +664,11 @@ const CHANGES=[
 $('verb').textContent=CHANGES[0][0]+' · 업데이트 기록';
 function chopen(){$('chb').innerHTML=CHANGES.map(c=>`<h4>${esc(c[0])}<small>${esc(c[1])}</small></h4>${c[2].map(l=>'<p>· '+esc(l)+'</p>').join('')}`).join('');$('chd').showModal();$('chb').scrollTop=0;$('chh').focus()}
 $('verb').onclick=chopen;
+// ── 내 메모 ── 이 브라우저에만 저장 (시트·서버로 보내지 않음). 적는 즉시 저장, 다른 탭에서 적은 것도 맞춤
+{const m=$('mm'),K='memo',fit=()=>{m.style.height='auto';if(m.scrollHeight)m.style.height=Math.min(420,m.scrollHeight+2)+'px';m.style.overflowY=m.scrollHeight>420?'auto':'hidden'},rd=()=>{try{return LSX.getItem(K)||''}catch(e){return''}};let bad=0;
+ m.value=rd();fit();addEventListener('load',fit);addEventListener('resize',fit);
+ m.oninput=()=>{fit();try{if(m.value)LSX.setItem(K,m.value);else LSX.removeItem(K);if(rd()!==m.value)throw 0;bad=0}catch(e){if(!bad){bad=1;msg('메모를 저장하지 못했습니다. 이 브라우저에서는 창을 닫으면 메모가 사라집니다.')}}};
+ addEventListener('storage',e=>{if(e.key===null||e.key.endsWith(K)){const v=rd();if(v!==m.value){m.value=v;fit()}}})}
 // 숨은 재미: 맨 위 학교 이름을 3초 안에 이어서 7번 누르면 (일일계획 화면과 같은 방법·문구)
 {let n=0,t=0;$('ttl').addEventListener('click',()=>{const k=Date.now();if(k-t>3000)n=0;t=k;if(++n<7)return;n=0;if(document.querySelector('dialog[open]'))return;
  $('egb').innerHTML='<b>서울교대부설초 학교 일정</b><div class="who">제작자: 하창용</div><p>다별회 1기<br>김연진 · 강상희 · 조형미 · 이신형<br>전요한 · 하창용 · 오진태 · 정휘성</p><small>'+esc(CHANGES[0][0])+' · 2026년 12월</small>';$('egd').showModal();$('egh').focus();
