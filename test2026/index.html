@@ -539,6 +539,8 @@ let seq=0,busy=0;
 // 빠르게 보여 주기: ① 이 컴퓨터에 남은 지난 내용 → ② 서버에 보관된 직전 내용(soft) → ③ 지금 시트 내용(load). T[달]=읽은 때, SEEN[달]=③까지 받음
 const T={},SEEN={};
 async function call(f,x,a,n=0){if(f!=='save'&&n<2)try{return await call1(f,x,a)}catch(e){if(!(e instanceof TypeError||e instanceof SyntaxError||/접속이 많아|연결하지/.test(e.message)))throw e;await new Promise(r=>setTimeout(r,1500+Math.random()*2500));return call(f,x,a,n+1)}return call1(f,x,a)}
+// 읽기만 하는 요청: 접속이 몰려 거절되면 두 번까지 다시 해 봄
+async function jget(u,n=0){try{const r=await fetch(API+u,{credentials:'omit',cache:'no-store'}),j=await r.json();if(j&&j.error&&/접속이 많아/.test(j.error)&&n<2)throw new TypeError(j.error);return j}catch(e){if(n>=2)throw e;await new Promise(r=>setTimeout(r,1500+Math.random()*2500));return jget(u,n+1)}}
 async function call1(f,x,a){const o={credentials:'omit',redirect:'follow',cache:'no-store'};
  const r=await fetch(f==='save'?API:API+'?api='+f+'&ym='+x+(a?'&after='+a:''),f==='save'?{...o,method:'POST',keepalive:true,body:JSON.stringify(x)}:o);
  if(!r.ok)throw new Error('서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.');
@@ -656,6 +658,7 @@ function vdraw(f){if(!f&&!$('ddlg').open)return;if(!seen(VD))VD=sel;const d=D(VD
  if(h!==VH){VH=h;$('dbd2').innerHTML=h}}
 // ── 업데이트 기록 ── 선생님들이 쓰는 기능만 쉬운 말로 적음. 새 버전을 올릴 때 맨 위에 한 줄 추가 (맨 위 번호가 화면의 버전 글씨가 됨)
 const CHANGES=[
+['v63','2026.12.25.',['접속이 몰려 특별실 예약이 안 뜰 때 스스로 다시 불러옴','한 번에 120일이 넘는 일정은 빠뜨리지 않고 나누어 넣으라고 알려 줌']],
 ['v62','2026.12.25.',['여러 명이 저장하는 동안 열어도 일정이 빨리 뜸','둘이 같은 특별실 예약을 고치면 나중 사람에게 알려 줌','최근 바뀐 일정에 옛 내용이 나오던 문제 고침']],
 ['v61','2026.12.25.',['기간 막대와 같은 이름으로 날마다 또 적힌 일정은 달력에 막대만 보임 (종합실습·운영실습)','노동절·제헌절을 휴일색으로']],
 ['v60','2026.12.24.',['내 메모를 급식 위로 옮김']],
@@ -772,6 +775,7 @@ function store(v){try{if(v===undefined)return LSX.getItem('sched_name')||'';LSX.
 let Q=Promise.resolve(),pn=0;
 function send(op,done){store($('fn').value.trim());op.name=$('fn').value.trim();op.ym=ym;op.v=5;
  const q={n:++pn,op,cur,f:{kd:rv('kd'),wh:rv('wh'),v:['ft','fs','fe','fh','fb','fn','fds'].map(k=>[k,$(k).value]),m:many()}},ms=new Set([op.s,op.kind==='d'?op.e:'',op.old&&op.old.s,...Object.keys(op.refs||{}),...(op.days||[])].filter(Boolean).map(d=>d.slice(0,7)));
+ if(op.kind==='d'&&op.s&&op.e)for(let k=op.s.slice(0,7);k<=op.e.slice(0,7);k=nextYm(k,1))ms.add(k);   // 여러 달에 걸치면 가운데 달도 새로 읽음
  q.wait=[...ms];PEND.push(q);$('dlg').close();build();draw();
  Q=Q.then(()=>call('save',op)).then(r=>{q.t=r.t;build();draw();msg(done);setTimeout(()=>recent(r.t),1500);return Promise.all(q.wait.map(m=>call('load',m,r.t).then(z=>{SEEN[m]=1;if(put(z)){draw();if(m===ym)ok_(z)}}).catch(()=>{delete SEEN[m]})))},x=>{
   PEND=PEND.filter(v=>v!==q);build();draw();const t=String(x&&x.message||x).replace(/^(Exception|Error):\s*/,''),net=why(x);
@@ -782,7 +786,8 @@ $('sv').onclick=()=>{const t=$('ft').value.replace(/\s*\n\s*/g,' ').trim(),s=$('
  if(h&&!/^\d{1,2}:\d{2}(~(\d{1,2}:\d{2})?)?$/.test(h)){$('er').textContent='시간은 15:00 또는 15:00~16:30처럼 적어 주세요. 종일이면 비워 두세요.';$('fh').focus();return}
  if(chk())return;
  if(!$('fn').value.trim()){$('er').textContent='입력하는 사람 이름을 적어 주세요. (입력기록에 남음, 한 번 적으면 기억함)';$('fn').focus();return}
- if(many()){const days=fprev();if(!days.length){$('er').textContent='넣을 수 있는 날짜가 없습니다.';return}if(!seen(days[0]))ym=days[0].slice(0,7);sel=days[0];send({...base('add'),t,s:days[0],e:days[0],h,w:rv('wh'),b:$('fb').value,days},days.length+'일에 넣었습니다.');return}
+ if(many()){const days=fprev();if(!days.length){$('er').textContent='넣을 수 있는 날짜가 없습니다.';return}if(days.length>120){$('er').textContent='한 번에 120일까지 넣을 수 있습니다. 나누어 넣어 주세요.';return}if(!seen(days[0]))ym=days[0].slice(0,7);sel=days[0];send({...base('add'),t,s:days[0],e:days[0],h,w:rv('wh'),b:$('fb').value,days},days.length+'일에 넣었습니다.');return}
+ if(rv('kd')==='d'&&e&&e>add(s,119)){$('er').textContent='한 번에 120일까지 넣을 수 있습니다. 나누어 넣어 주세요.';return}
  if(!seen(s))ym=s.slice(0,7);sel=s;send({...base(cur?'edit':'add'),t,s,e:e||s,h,w:rv('wh'),b:$('fb').value},'시트에 저장했습니다.')};
 $('fe').oninput=()=>{$('fe').setCustomValidity('');chk()};
 $('del').onclick=()=>{const b=$('del');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 삭제';setTimeout(()=>{delete b.dataset.sure;b.textContent='삭제'},3000);return}delete b.dataset.sure;b.textContent='삭제';send(base('delete'),'삭제했습니다.')};
@@ -855,7 +860,7 @@ $('rcb').onclick=e=>{e.stopPropagation();const p=$('rcp'),open=p.hidden;p.hidden
 $('rcp').querySelector('.px').onclick=()=>{$('rcp').hidden=true;$('rcb').setAttribute('aria-expanded',false)};
 document.addEventListener('mousedown',e=>{if(!$('rcp').hidden&&!e.target.closest('#rcp')&&!e.target.closest('#rcb')){$('rcp').hidden=true;$('rcb').setAttribute('aria-expanded',false)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rcp').hidden=true});
-async function recent(a){try{const r=await fetch(API+'?api=recent'+(a>1?'&after='+a:''),{credentials:'omit',cache:'no-store'}),j=await r.json();if(j.error)throw new Error(j.error);REC=j.rows||[];recDraw();recBadge()}catch(x){if(!REC)$('recent').innerHTML='<p class="mt">불러오지 못했습니다.</p>'}}
+async function recent(a){try{const j=await jget('?api=recent'+(a>1?'&after='+a:''));if(j.error)throw new Error(j.error);REC=j.rows||[];recDraw();recBadge()}catch(x){if(!REC)$('recent').innerHTML='<p class="mt">불러오지 못했습니다.</p>'}}
 function recDraw(){if(!REC)return;const tb=t=>{const m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return (+m[2])+'.'+(+m[3])+'.('+W[D(t).getDay()]+')';const k=t.match(/^(\d{1,2})월중/);return k?k[1]+'월 월중':t==='2월 신학기 준비'?'2월 신학기':t},
   A={'추가':'넣음','수정':'고침','삭제':'지움','add':'넣음','edit':'고침','delete':'지움'};
  $('recent').innerHTML=REC.length?REC.slice(0,RECN).map(r=>{const txt=(r.a==='삭제'||r.a==='delete'?r.b:r.x||r.b).split(' | ').filter(Boolean),t=txt.find(x=>!/^(📌|👩|👧|\[)/.test(x)&&!/^\d{1,2}:\d{2}/.test(x))||txt[0]||'';
@@ -863,10 +868,10 @@ function recDraw(){if(!REC)return;const tb=t=>{const m=t.match(/^(\d{4})-(\d{2})
 $('recent').onclick=e=>{if(e.target.id==='rcm'){RECN+=25;recDraw();return}const a=e.target.closest('.rc1');if(a&&/^\d{4}-\d{2}-\d{2}$/.test(a.dataset.t)){$('rcp').hidden=true;if(TAB!=='cal')document.querySelector('#tabs [data-v=cal]').click();pick(a.dataset.t)}};
 setTimeout(recent,1500);setInterval(()=>{if(!document.hidden)recent()},180000);
 let BAFT=1;   // 내가 예약을 저장한 시각 (이 뒤에 읽은 것만 받음)
-async function bload(force){const a=rday.slice(0,7)+'-01',z=add(nextYm(rday.slice(0,7),2)+'-01',-1),k=a+'~'+z;
+async function bload(force,once){const a=rday.slice(0,7)+'-01',z=add(nextYm(rday.slice(0,7),2)+'-01',-1),k=a+'~'+z;
  if(!force&&BKR===k&&BK)return;if(BKR!==k){try{const o=JSON.parse(LSX.getItem('bk:'+k)||'null');if(o){BK=o;BKR=k;rdraw();empDraw()}}catch(x){}}
  if(!BK)$('rinfo').textContent='불러오는 중…';
- try{const r=await fetch(API+'?api=book&from='+a+'&to='+z+'&after='+BAFT,{credentials:'omit',cache:'no-store'}),j=await r.json();if(j.error)throw new Error(j.error);if(k!==rday.slice(0,7)+'-01~'+add(nextYm(rday.slice(0,7),2)+'-01',-1))return;const eq=!BERR&&BKR===k&&JSON.stringify(BK)===JSON.stringify(j);BERR=0;if(eq||(DRG.a&&BK&&BKR===k))return;BK=j;BKR=k;try{LSX.setItem('bk:'+k,JSON.stringify(j))}catch(x){}rdraw();empDraw()}
+ try{const j=await jget('?api=book&from='+a+'&to='+z+'&after='+BAFT,once?2:0);if(j.error)throw new Error(j.error);if(k!==rday.slice(0,7)+'-01~'+add(nextYm(rday.slice(0,7),2)+'-01',-1))return;const eq=!BERR&&BKR===k&&JSON.stringify(BK)===JSON.stringify(j);BERR=0;if(eq||(DRG.a&&BK&&BKR===k))return;BK=j;BKR=k;try{LSX.setItem('bk:'+k,JSON.stringify(j))}catch(x){}rdraw();empDraw()}
  catch(x){BERR=1;$('rinfo').textContent='예약 정보를 불러오지 못했습니다. '+why(x)}}
 let MROOM='',BERR=0;
 $('mbr').onclick=e=>{const b=e.target.closest('button');if(!b)return;MROOM=b.dataset.r;rdraw()};
@@ -921,7 +926,7 @@ $('rsv').onclick=async()=>{const who=$('rw').value.trim();if(!rpick.length)retur
  const d=rday,pk0=rpick.slice(),g0=$('rgp').value,left=[];$('rdlg').close();BPEND=runs.map((r,i)=>({d,rooms:[rroom],s:r.s,e:r.e,who,id:'p'+Date.now()+i,by:store(),pend:1}));rdraw();
  $('svg').hidden=false;$('svt').textContent='예약을 저장하는 중…';let bad='';
  for(const r of runs){try{await call('save',{kind:'b',action:'add',d,rooms:[rroom],s:r.s,e:r.e,who,name:store()})}catch(x){bad=why(x);left.push(r)}}
- msg(bad?(left.length<runs.length?'일부를 ':'')+'저장하지 못했습니다. '+bad:'예약했습니다.');if(bad)BERR=1;BPEND=[];await bload(true);rdraw();$('svg').hidden=!PEND.some(q=>!q.t);
+ msg(bad?(left.length<runs.length?'일부를 ':'')+'저장하지 못했습니다. '+bad:'예약했습니다.');if(bad)BERR=1;BPEND=[];await bload(true,!!bad);rdraw();$('svg').hidden=!PEND.some(q=>!q.t);
  if(bad&&rday===d&&!document.querySelector('dialog[open]')){ropen(rroom,'');$('rgp').value=g0;const B=BK.bells.filter(b=>b.g===g0);rpick=pk0.filter(p=>{const b=B.find(b=>b.p===p);return b&&left.some(r=>r.s<=b.s&&b.e<=r.e)});$('rw').value=who;$('rdlg').dataset.dirty=1;rlist();$('rer').textContent='저장하지 못했습니다. '+bad}};
 $('rp').onclick=()=>{rday=add(rday,-1);rdraw();bload()};$('rn').onclick=()=>{rday=add(rday,1);rdraw();bload()};$('rtd').onclick=()=>{rday=TODAY;rdraw();bload()};$('rd').onchange=()=>{if($('rd').value){rday=$('rd').value;rdraw();bload()}};
 function setT(el,v){if(![...el.options].some(o=>o.value===v))el.insertAdjacentHTML('beforeend',`<option>${v}</option>`);el.value=v}
@@ -946,16 +951,16 @@ function bchk(){const f=bform(),R=bruns();$('bqn').textContent=R.length>1?'떨�
 function bview(id){const x=BK.items.concat(BPEND).find(v=>v.id===id);if(!x)return;bcur=x;$('bt').textContent='예약 내용';$('bview').hidden=false;$('bedit').hidden=true;$('bsv').hidden=true;$('bdel').hidden=!!x.pend||/^f/.test(x.g||'');$('bed').hidden=!!x.pend;$('bdelg').hidden=!x.g||!!x.pend;$('bdelg').textContent=/^f/.test(x.g||'')?'고정 수업으로 되돌리기':'같이 넣은 예약 모두 취소';delete $('bdelg').dataset.sure;$('bcx').textContent='닫기';$('ber').textContent='';
  $('bvt').textContent=`${x.d} ${x.s}~${x.e}\n교실: ${x.rooms.join(', ')}\n사용: ${x.who}\n입력: ${x.by||''}`;$('bdlg').showModal()}
 async function bsend(op,ok,x0){let bad='';op.kind='b';op.name=store();$('svg').hidden=false;$('svt').textContent=op.action==='delete'?'예약 취소하는 중…':'예약을 저장하는 중…';
- try{const r=await call('save',op);msg(ok);await bload(true)}catch(x){bad=why(x);BPEND=[];BERR=1;msg('저장하지 못했습니다. '+bad);await bload(true)}finally{BPEND=[];rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}
+ try{const r=await call('save',op);msg(ok);await bload(true)}catch(x){bad=why(x);BPEND=[];BERR=1;msg('저장하지 못했습니다. '+bad);await bload(true,1)}finally{BPEND=[];rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}
  if(bad&&(op.action==='add'||op.action==='edit')&&!document.querySelector('dialog[open]')){bopen(op.rooms,op.s,op.e);if(x0)BEDIT=(BK&&BK.items||[]).find(v=>v.id===x0.id)||x0;$('bd').value=op.d;$('bw').value=op.who;$('bdlg').dataset.dirty=1;if(x0){$('bt').textContent='예약 고치기';$('bsv').textContent='고치기'}$('ber').textContent='저장하지 못했습니다. '+bad}}
 $('bsv').onclick=()=>{if(bchk())return;const f=bform();if(!f.rooms.length){$('ber').textContent='교실을 골라 주세요.';return}if(!f.who){$('ber').textContent='사용하는 반이나 용도를 적어 주세요.';$('bw').focus();return}if(!$('bn').value.trim()){$('ber').textContent='입력하는 사람 이름을 적어 주세요.';$('bn').focus();return}store($('bn').value.trim());
  const R=bruns();if(BEDIT&&R.length>1){$('ber').textContent='고칠 때는 이어진 시간 하나만 고를 수 있습니다.';return}$('bdlg').close();rday=f.d;
  if(BEDIT){const x=BEDIT,x1={...x};BEDIT=null;Object.assign(x,{d:f.d,rooms:f.rooms,s:f.s,e:f.e,who:f.who,pend:1});rdraw();bsend({action:'edit',id:x.id,...f,old:{d:x1.d,rooms:x1.rooms,s:x1.s,e:x1.e,who:x1.who}},'예약을 고쳤습니다.',x1);return}
  if(R.length>1){BPEND=R.map((r,i)=>({...f,s:r.s,e:r.e,id:'p'+Date.now()+i,by:store(),pend:1}));rdraw();bmulti(f,R);return}
  BPEND=[{...f,id:'p'+Date.now(),by:store(),pend:1}];rdraw();bsend({action:'add',...f},'예약했습니다.')};
-async function bmulti(f,R){$('svg').hidden=false;$('svt').textContent='예약을 저장하는 중…';let bad='';
- for(const r of R){try{await call('save',{kind:'b',action:'add',...f,s:r.s,e:r.e,name:store()})}catch(x){bad=why(x)}}
- msg(bad?'일부를 저장하지 못했습니다. '+bad:R.length+'건으로 나눠 예약했습니다.');await bload(true);BPEND=[];rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}
+async function bmulti(f,R){$('svg').hidden=false;$('svt').textContent='예약을 저장하는 중…';let bad='';const no=[];
+ for(const r of R){try{await call('save',{kind:'b',action:'add',...f,s:r.s,e:r.e,name:store()})}catch(x){bad=why(x);no.push(r.s+'~'+r.e)}}
+ msg(bad?no.join(', ')+' 예약을 저장하지 못했습니다. '+bad:R.length+'건으로 나눠 예약했습니다.');await bload(true,!!bad);BPEND=[];rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}
 function bedit(x){$('bdlg').close();bopen(x.rooms,x.s,x.e);BEDIT=x;$('bd').value=x.d;$('bw').value=x.who;$('bt').textContent='예약 고치기';$('bsv').textContent='고치기';bchk()}
 $('bed').onclick=()=>{if(bcur)bedit(bcur)};
 $('bdel').onclick=()=>{const b=$('bdel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='정말 취소';setTimeout(()=>{delete b.dataset.sure;b.textContent='예약 취소'},3000);return}delete b.dataset.sure;b.textContent='예약 취소';$('bdlg').close();const id=bcur.id;BK.items=BK.items.filter(v=>v.id!==id);rdraw();bsend({action:'delete',id},'예약을 취소했습니다.')};
@@ -977,7 +982,7 @@ $('ttg').onclick=e=>{const b=e.target.closest('button');if(!b)return;try{LSX.set
 const DAILY='https://script.google.com/macros/s/AKfycbxdxjjYM6Y1X4hhN-Yq82pnBL0nRox136keJcrcFd8KSTVWmBDmY4B8RhvMd04kEpFCMw/exec';let AD=null;
 const adrun=r=>{const y=(/^#[0-9a-f]{6}$/.test(r.c||'')?'color:'+r.c+';':'')+(r.b?'font-weight:700;':'')+(r.u||r.s?'text-decoration:'+(r.u?'underline ':'')+(r.s?'line-through':'')+';':'');const h=/^https?:/i.test(r.k||'')?'<a class="ul" href="'+esc(r.k)+'" target="_blank" rel="noopener">'+esc(r.t)+'</a>':r.c?esc(r.t):hlk(r.t);return y?'<span style="'+y+'">'+h+'</span>':h};
 const adli=a=>a&&a.length?a.map(l=>'<li>'+(Array.isArray(l)?l.map(adrun).join(''):hlk(l))+'</li>').join(''):'<li>등록된 내용이 없습니다.</li>';
-async function adget(f){if(AD&&!f)return AD;try{const j=await (await fetch(API+'?api=guide',{credentials:'omit',cache:'no-store'})).json();if(j&&!j.error&&(j.guide||[]).length+(j.always||[]).length)return AD=j}catch(x){}if(AD)return AD;
+async function adget(f){if(AD&&!f)return AD;try{const j=await jget('?api=guide');if(j&&!j.error&&(j.guide||[]).length+(j.always||[]).length)return AD=j}catch(x){}if(AD)return AD;
  const ts=TABS.filter(Boolean).sort(),d=ts.includes(sel)?sel:(ts.filter(t=>t<=sel).pop()||ts[0]);if(!d)throw new Error('날짜 탭이 없습니다');
  for(const t of [d,ts.find(t=>t>=year()+'-03-01'),year()+'-03-02']){if(!t)continue;const j=await (await fetch(DAILY+'?api=day&d='+t,{credentials:'omit'})).json(),x=j&&(j.data||j);if(x&&!j.error&&((x.guide||[]).length||(x.always||[]).length))return AD=x}
  throw new Error('')}
@@ -1005,7 +1010,7 @@ function mstat(L){const mine=[];return L.map(it=>{let st='ok',why='예약 가능
  if(it.x){st='sk';why='X 표시 — 뺌'}else if(!(w%6)){st='sk';why='주말 — 뺌'}else if(!school(it.d)){st='sk';why='수업일 아님 — 뺌'}else if(!it.rooms.length||!it.who||!(it.e>it.s)){st='no';why='교실·시간·사용을 채워 주세요'}
  else{const its=(MB?MB.items:BK.items).filter(v=>v.d===it.d).concat(mine.filter(v=>v.d===it.d)),busy=fixed(it.d).concat(...its.map(v=>v.rooms.map(r=>({room:r,s:v.s,e:v.e,who:v.who})))),h=busy.find(b=>it.rooms.includes(b.room)&&b.s<it.e&&it.s<b.e);
   if(h){st='no';why='겹침: '+h.room+' '+h.s+'~'+h.e+' '+h.who}else mine.push(it)}return{...it,st,why}})}
-async function mload(L){if(!L.length)return;const a=L[0].d,z=L[L.length-1].d,k=a+'~'+z;if(MBK===k)return;try{const j=await (await fetch(API+'?api=book&from='+a+'&to='+z,{credentials:'omit',cache:'no-store'})).json();if(!j.error){MB=j;MBK=k;mdraw()}}catch(x){}}
+async function mload(L){if(!L.length)return;const a=L[0].d,z=L[L.length-1].d,k=a+'~'+z;if(MBK===k)return;try{const j=await jget('?api=book&from='+a+'&to='+z);if(!j.error){MB=j;MBK=k;mdraw()}}catch(x){}}
 function mdraw(){const L=mlist(),S=mstat(L),ok=S.filter(x=>x.st==='ok');
  $('mpv').innerHTML=S.length?'<table>'+S.map(x=>{const d=D(x.d);return `<tr><td>${d.getMonth()+1}.${d.getDate()}.(${W[d.getDay()]})</td><td>${esc(x.s)}~${esc(x.e)}</td><td>${esc(x.who)}</td><td class="${x.st}">${esc(x.why)}</td></tr>`}).join('')+'</table>':'<p class="note" style="margin:8px">날짜를 붙여 넣으면 여기에 미리 보기가 나옵니다.</p>';
  const no=S.filter(x=>x.st==='no').length,sk=S.filter(x=>x.st==='sk').length;$('msum').textContent=S.length?`날짜 ${mdates().length}일 · 예약 ${ok.length}건${no?' · 안 되는 것 '+no+'건':''}${sk?' · 뺀 것 '+sk+'건':''}${MB?'':' (겹침 확인 중…)'}`:'';
@@ -1021,7 +1026,7 @@ $('mg').onchange=()=>{msel=[];try{LSX.setItem('bgrp',$('mg').value)}catch(x){}mq
 ['md','mw'].forEach(k=>$(k).oninput=$(k).onchange=mdraw);$('mrk').onchange=mdraw;$('mper').oninput=mdraw;$('mcx').onclick=()=>$('mdlg').close();$('mf').onsubmit=e=>e.preventDefault();
 $('msv').onclick=async()=>{const ok=mstat(mlist()).filter(x=>x.st==='ok');if(!ok.length)return;if(!$('mnm').value.trim()){$('mer').textContent='입력하는 사람 이름을 적어 주세요.';$('mnm').focus();return}store($('mnm').value.trim());$('mdlg').close();$('svg').hidden=false;$('svt').textContent='여러 날 예약을 저장하는 중… ('+ok.length+'건)';
  try{const r=await call('save',{kind:'b',action:'bulk',name:store(),list:ok.map(x=>({d:x.d,rooms:x.rooms,s:x.s,e:x.e,who:x.who}))});rday=ok[0].d;if(r.n)undo(r.n+'건 예약했습니다.'+(r.skip&&r.skip.length?' (겹친 '+r.skip.length+'건 뺌)':''),r.g);else msg('겹쳐서 저장한 예약이 없습니다.')}
- catch(x){msg('저장하지 못했습니다. '+why(x))}finally{await bload(true);rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}};
+ catch(x){msg('저장하지 못했습니다. '+why(x));BERR=1}finally{await bload(true,!!BERR);rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}};
 $('bdelg').onclick=()=>{const b=$('bdelg'),fx=/^f/.test((bcur&&bcur.g)||''),lab=fx?'고정 수업으로 되돌리기':'같이 넣은 예약 모두 취소';if(!b.dataset.sure){b.dataset.sure=1;b.textContent=fx?'정말 되돌리기':'정말 모두 취소';setTimeout(()=>{if(b.dataset.sure){delete b.dataset.sure;b.textContent=lab}},3000);return}delete b.dataset.sure;b.textContent=lab;
  const g=bcur.g;$('bdlg').close();BK.items=BK.items.filter(v=>v.g!==g);BK.ex=(BK.ex||[]).filter(v=>v.g!==g);rdraw();bsend({action:'deleteGroup',g},fx?'고정 수업으로 되돌렸습니다.':'같이 넣은 예약을 모두 취소했습니다.')};
 /* 방금 넣은 여러 날 예약 되돌리기: 저장 직후 5초 동안 알림에 [되돌리기] */
@@ -1057,7 +1062,7 @@ $('fsv').onclick=async()=>{const m=rv('fmode');if(!m){$('fer').textContent='어�
  BPEND=m==='move'?[{d,rooms:[a.room],s:to.s,e:to.e,who:a.cls+' (옮김)',id:'p1',pend:1}]:m==='give'?[{d,rooms:[a.room],s:a.s,e:a.e,who:who+' (협의: '+w+')',id:'p1',pend:1}]:b?[{d,rooms:[b.room],s:b.s,e:b.e,who:a.cls+' (바꿈)',id:'p1',pend:1},{d,rooms:[a.room],s:a.s,e:a.e,who:b.cls+' (바꿈)',id:'p2',pend:1}]:[];rdraw();
  $('svg').hidden=false;$('svt').textContent='고정 수업을 바꾸는 중…';
  try{await call('save',{kind:'b',action:'fix',mode:m,d,a:{room:a.room,s:a.s,e:a.e,cls:a.cls},b:b&&{room:b.room,s:b.s,e:b.e,cls:b.cls},to:to&&{s:to.s,e:to.e},who,with:w,name:store()});msg({empty:'이 날 비웠습니다.',give:'넘겼습니다.',swap:'서로 바꿨습니다.',move:'옮겼습니다.'}[m])}
- catch(x){msg('바꾸지 못했습니다. '+why(x))}finally{BPEND=[];await bload(true);rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}};
+ catch(x){msg('바꾸지 못했습니다. '+why(x));BERR=1}finally{BPEND=[];await bload(true,!!BERR);rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}};
 
 /* 고정 수업 끌어서 옮기기: 같은 교실 세로줄 안에서만. 놓으면 바로 저장하지 않고 '이 날만 바꾸기' 창을 채워서 엶 (협의 이름 받기) */
 function fgrp(c){return /^[123]/.test(c)?'1~3':'4~6'}
