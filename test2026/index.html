@@ -400,7 +400,7 @@ const iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),D=s=>new D
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 // 색 분류: ① 휴일 ② 제출·마감 ③ 회의·협의 ④ 그 밖은 학생·행사. '연수'는 대상(학부모·학생이면 행사, 교직원이면 회의)으로 가름
 const kind=t=>{t=String(t||'');
- if(/신정|설날|추석|연휴|공휴일|휴일|휴업일|재량\s*휴업|자율\s*휴업|성탄절|삼일절|3[·.]1절|어린이날|현충일|광복절|개천절|한글날|부처님\s*오신\s*날|석가\s*탄신일|개교\s*기념일|선거일|방학(?!식)/.test(t)&&!/방학\s*중|캠프|방과후|특강|교실/.test(t))return 4;
+ if(/신정|설날|추석|연휴|공휴일|휴일|휴업일|재량\s*휴업|자율\s*휴업|성탄절|삼일절|3[·.]1절|어린이날|현충일|광복절|개천절|한글날|부처님\s*오신\s*날|노동절|근로자의\s*날|제헌절|석가\s*탄신일|개교\s*기념일|선거일|방학(?!식)/.test(t)&&!/방학\s*중|캠프|방과후|특강|교실/.test(t))return 4;
  if(/마감|제출/.test(t))return 3;
  if(/자치\s*회의|어린이\s*회의|학급\s*회의|전교\s*회의/.test(t))return 2;
  if(/회의|협의|위원회|간담회|장학|컨설팅|면접|평가회|워크숍|워크샵/.test(t))return 1;
@@ -451,7 +451,10 @@ function twin(m,d){return[m,...m.split(/[,\/](?![^(]*\))/).map(x=>x.trim()).filt
 function twin1(m,d){if(!same(m,d))return false;const p=m.replace(/\([^)]*\)/g,'');if(JOB.some(w=>d.includes(w)?!m.includes(w):p.includes(w)))return false;
  for(const u of ['학기','차','기','회']){const r=new RegExp('(\\d+)\\s*'+u+(u==='기'?'(?![가-힣])':'')),a=m.match(r),b=d.match(r);if(a&&b&&a[1]!==b[1])return false}
  const A=klas(m),B=klas(d);return!A.size||!B.size||[...B].every(x=>A.has(x)||A.has(x[0]))}
-function shown(){const M=EV;if(MODE==='m')return M;const out=[];
+// 월중 행사에 기간 막대와 같은 이름을 날마다(이틀 이상) 또 적은 것은 달력에 막대만 보임. 하루만 적힌 것은 그날이 따로 뜻이 있을 수 있어 그대로 둠
+function mbar(L){const B=L.filter(e=>!e.d&&e.s<e.e);if(!B.length)return L;const hid=new Set();
+ B.forEach(b=>{const k=nm(b.t),S=L.filter(e=>!e.d&&e.s===e.e&&b.s<=e.s&&e.s<=b.e&&!e.h&&nm(e.t)===k&&twin(b.t,e.t));if(k&&new Set(S.map(e=>e.s)).size>1)S.forEach(e=>hid.add(e))});return hid.size?L.filter(e=>!hid.has(e)):L}
+function shown(){const M=mbar(EV);if(MODE==='m')return M;const out=[];
  DL.forEach(v=>{let seg=null;v.days.forEach(k=>{if(MODE==='all'&&M.some(m=>m.s<=k&&k<=m.e&&twin(m.t,v.t))){seg=null;return}if(seg)seg.e=k;else{seg={...v,s:k,e:k};out.push(seg)}})});
  return MODE==='d'?out:M.concat(out)}
 let ym=TODAY.slice(0,7),sel=TODAY,cur=null,ds=iso(new Date(0));
@@ -528,7 +531,7 @@ function day(){
  {const a0=add(sel,-D(sel).getDay());for(let i=0;i<7;i++){const k=add(a0,i),z=DAYS[k];if(k!==sel&&z&&/아여발/.test(z.label||'')&&z.ijak&&z.ijak.replace(/[\/\s]/g,'')){const w=D(k);vl.push(['아여발',fmt2(z.ijak),(w.getMonth()+1)+'.'+w.getDate()+'.('+W[w.getDay()]+') 발표']);break}}}
  $('vh').textContent=lab+(vl.some(v=>/아여발/.test(v[0]))?' 봉사·아여발·이작전':' 봉사·이작전');
  meal1();$('vol').innerHTML=vl.length?vl.map(v=>`<dt>${esc(v[0])}${v[2]?'<small class="vd">'+esc(v[2])+'</small>':''}</dt><dd>${esc(v[1])}</dd>`).join(''):'<dd>등록된 명단이 없습니다.</dd>';
- const um=upto(),up=EV.filter(e=>e.s>=TODAY&&e.s.slice(0,7)<=um).sort(ord).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0),ks=[...new Set(up.map(e=>e.s))].slice(0,4);
+ const um=upto(),up=mbar(EV).filter(e=>e.s>=TODAY&&e.s.slice(0,7)<=um).sort(ord).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0),ks=[...new Set(up.map(e=>e.s))].slice(0,4);
  $('next').innerHTML=ks.length?ks.map(k=>`<div class="nt"><b>${k.slice(0,4)!==TODAY.slice(0,4)?'<small>'+k.slice(0,4)+'.</small>':''}${+k.slice(5,7)}.${+k.slice(8)}.(${W[D(k).getDay()]})${k===TODAY?'<em class="ntd">오늘</em>':''}</b><span>${up.filter(e=>e.s===k).map(e=>(e.h?'<mark>'+esc(e.h)+'</mark> ':'')+hlk(e.t)).join('\n')}</span></div>`).join(''):'<p class="mt">'+(UPB?'불러오는 중…':'다가오는 일정이 없습니다.')+'</p>'}
 function nextYm(m,n){const d=D(m+'-01');d.setMonth(d.getMonth()+n);return iso(d).slice(0,7)}
 function go(n){ym=nextYm(ym,n);show()}
@@ -652,6 +655,7 @@ function vdraw(f){if(!f&&!$('ddlg').open)return;if(!seen(VD))VD=sel;const d=D(VD
  if(h!==VH){VH=h;$('dbd2').innerHTML=h}}
 // ── 업데이트 기록 ── 선생님들이 쓰는 기능만 쉬운 말로 적음. 새 버전을 올릴 때 맨 위에 한 줄 추가 (맨 위 번호가 화면의 버전 글씨가 됨)
 const CHANGES=[
+['v61','2026.12.25.',['기간 막대와 같은 이름으로 날마다 또 적힌 일정은 달력에 막대만 보임 (종합실습·운영실습)','노동절·제헌절을 휴일색으로']],
 ['v60','2026.12.24.',['내 메모를 급식 위로 옮김']],
 ['v59','2026.12.24.',['내 메모: 나만 보는 메모, 적으면 바로 저장']],
 ['v58','2026.12.24.',['업데이트 기록 보기','일일업무계획 출력: A4 한 장으로 인쇄하거나 PDF로 저장','월중 행사와 이름이 비슷해도 할 일(제출·신청 등), 학기, 학년·반이 다르면 달력에 둘 다 보임']],
@@ -680,12 +684,12 @@ for(const i of ['chd','egd'])$(i).addEventListener('mousedown',e=>{if(e.target!=
 const BOSS={2026:'장윤정',2027:'김연진'};   // 결재란 부장 (학년도마다 한 줄 추가, 없으면 빈칸)
 const PNOTE=/^\[(협조|안내|예고|참여|공지|제출)/;
 function phtml(d,x,z,a){const D0=D(d),sy=+d.slice(0,4)-(+d.slice(5,7)<3?1:0),nl=t=>esc(String(t||'').trim()).replace(/\n/g,'<br>'),
-  M=EV.filter(e=>e.s<=d&&d<=e.e).sort(ord),L=DL.filter(e=>e.days.includes(d)&&e.pend!==1).sort(ord),
+  M=mbar(EV).filter(e=>e.s<=d&&d<=e.e).sort(ord),L=DL.filter(e=>e.days.includes(d)&&e.pend!==1).sort(ord),
   pi=(t,h,ls)=>`<div class="pi"><b>* ${esc(t)}${h&&!t.includes(h)?' ('+esc(h)+')':''}</b>${ls.map(l=>'<span>'+(/^[-·•*※▶○]/.test(l)?esc(l.replace(/^[·•]\s*/,'- ')):'- '+esc(l))+'</span>').join('')}</div>`,
   di=e=>pi(e.t,e.h,dropTime(lines(e.b),e.h).concat(e.note?[e.note]:[])),
   // 월중 행사와 같은 일일계획이 있으면 세부 내용이 있는 일일계획 쪽을 씀 (한 칸에 여러 행사를 적은 줄은 그대로 둠)
   mu=M.filter(m=>!L.some(e=>!PNOTE.test(e.full)&&twin(e.t,m.t))),
-  up=[];for(const e of EV.filter(e=>e.s>d&&(D(e.s)-D0)/864e5<=14).sort((p,q)=>p.s<q.s?-1:p.s>q.s?1:ord(p,q))){let u=up.find(v=>v[0]===e.s);if(!u){if(up.length>=4)break;up.push(u=[e.s,[]])}u[1].push(e.t+(e.h&&!e.t.includes(e.h)?'('+e.h+')':''))}
+  up=[];for(const e of mbar(EV).filter(e=>e.s>d&&(D(e.s)-D0)/864e5<=14).sort((p,q)=>p.s<q.s?-1:p.s>q.s?1:ord(p,q))){let u=up.find(v=>v[0]===e.s);if(!u){if(up.length>=4)break;up.push(u=[e.s,[]])}u[1].push(e.t+(e.h&&!e.t.includes(e.h)?'('+e.h+')':''))}
   const left=mu.map(m=>pi(m.t,m.h,[])).concat(L.filter(e=>!PNOTE.test(e.full)).map(di)),right=L.filter(e=>PNOTE.test(e.full)).map(e=>di(e).replace('class="pi"','class="pi pn"'));
   if(up.length)right.push('<div class="pi"><b>* 다가오는 일정</b>'+up.map(u=>`<span>- ${+u[0].slice(5,7)}.${+u[0].slice(8)}.(${W[D(u[0]).getDay()]}) ${esc(u[1].join(', '))}</span>`).join('')+'</div>');
   const box=(t,l)=>l&&l.length?`<div class="bx"><b>${t}</b>${l.map(i=>'<p>· '+(Array.isArray(i)?i.map(adrun).join(''):esc(i))+'</p>').join('')}</div>`:'',
