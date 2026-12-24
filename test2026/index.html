@@ -650,7 +650,7 @@ function phtml(d,x,z,a){const D0=D(d),sy=+d.slice(0,4)-(+d.slice(5,7)<3?1:0),nl=
   // 월중 행사와 같은 일일계획이 있으면 세부 내용이 있는 일일계획 쪽을 씀 (한 칸에 여러 행사를 적은 줄은 그대로 둠)
   mu=M.filter(m=>!L.some(e=>!PNOTE.test(e.full)&&twin(e.t,m.t))),
   up=[];for(const e of EV.filter(e=>e.s>d&&(D(e.s)-D0)/864e5<=14).sort((p,q)=>p.s<q.s?-1:p.s>q.s?1:ord(p,q))){let u=up.find(v=>v[0]===e.s);if(!u){if(up.length>=4)break;up.push(u=[e.s,[]])}u[1].push(e.t+(e.h&&!e.t.includes(e.h)?'('+e.h+')':''))}
-  const left=mu.map(m=>pi(m.t,m.h,[])).concat(L.filter(e=>!PNOTE.test(e.full)).map(di)),right=L.filter(e=>PNOTE.test(e.full)).map(di);
+  const left=mu.map(m=>pi(m.t,m.h,[])).concat(L.filter(e=>!PNOTE.test(e.full)).map(di)),right=L.filter(e=>PNOTE.test(e.full)).map(e=>di(e).replace('class="pi"','class="pi pn"'));
   if(up.length)right.push('<div class="pi"><b>* 다가오는 일정</b>'+up.map(u=>`<span>- ${+u[0].slice(5,7)}.${+u[0].slice(8)}.(${W[D(u[0]).getDay()]}) ${esc(u[1].join(', '))}</span>`).join('')+'</div>');
   const box=(t,l)=>l&&l.length?`<div class="bx"><b>${t}</b>${l.map(i=>'<p>· '+(Array.isArray(i)?i.map(adrun).join(''):esc(i))+'</p>').join('')}</div>`:'',
   nm2=t=>{const q=String(t||'').split(/\s*[\/\n]\s*/).map(v=>v.trim()).filter(Boolean),o=[];for(let i=0;i<q.length;i++)o.push(/^\d-\d$/.test(q[i])&&q[i+1]&&!/^\d/.test(q[i+1])?q[i]+' '+q[++i]:q[i]);return o.map(v=>'<span style="white-space:nowrap">'+esc(v)+'</span>').join(', ')},
@@ -674,7 +674,10 @@ async function pprint(d){if(PRB)return;const x=DAYS[d];if(!x){msg('이 날은 �
   let p=$('prt');if(p)p.remove();p=document.createElement('div');p.id='prt';p.innerHTML=phtml(d,DAYS[d]||x,z&&z.date===d?z:null,a);document.body.appendChild(p);
   try{await p.querySelector('img').decode()}catch(e){}
   // A4 한 장(위아래 여백 뺀 높이)에 들어갈 때까지 본문 글씨를 조금씩 줄임
-  const mm=p.getBoundingClientRect().width/176;let f=11;while(p.scrollHeight>272*mm&&f>7.5){f-=.25;p.style.setProperty('--pf',f+'pt')}
+  const mm=p.getBoundingClientRect().width/176;
+  // 한 장을 넘고 한쪽만 길면 공지(전체 → 교사 → 학생 순)를 왼쪽 칸으로 옮겨 길이를 맞춤
+  if(p.scrollHeight>272*mm){const[l,r]=p.querySelectorAll('.bd>td'),H=c=>[...c.children].reduce((s,x)=>s+x.getBoundingClientRect().height,0);for(let n;(n=r.querySelector('.pn'))&&H(r)-H(l)>n.getBoundingClientRect().height;)l.append(n)}
+  let f=11;while(p.scrollHeight>272*mm&&f>7.5){f-=.25;p.style.setProperty('--pf',f+'pt')}
   const st=document.createElement('style');st.id='prc';st.textContent='@media print{@page{size:A4 portrait;margin:11mm 17mm 10mm}html,body{background:#fff!important;margin:0!important;padding:0!important;height:auto!important;overflow:visible!important}body>*:not(#prt){display:none!important}#prt{position:static!important}}';document.head.appendChild(st);
   const T=document.title;document.title='일일업무계획 '+d+'('+W[D(d).getDay()]+')';$('ts').hidden=true;
   const end=()=>{st.remove();p.remove();document.title=T;removeEventListener('afterprint',end)};addEventListener('afterprint',end);
