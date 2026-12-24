@@ -421,8 +421,18 @@ function mobDraw(){if(!MOB.matches)return;const a=add(sel,-D(sel).getDay()),A=sh
 $('mbw').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.mv)return pick(add(sel,+b.dataset.mv));if(b.dataset.d)pick(b.dataset.d)};
 $('mbd').onclick=e=>{const b=e.target.closest('.ev');if(b)edid(b.dataset.id)};
 MOB.addEventListener('change',()=>{mobDraw();odraw();if(typeof rdraw==='function'&&BK)rdraw();if(TAB==='cal')cal()});
+// 제목이 닮아도 다른 일정이면 둘 다 보임: 할 일 낱말(제출·준비 등)이 한쪽에만 있거나, 학기·차수·기수가 다르거나, 일일계획의 학년·반이 월중 행사에 없을 때
+const JOB=['제출','신청','안내','준비','마감','회신','작성','점검','연습','리허설','예비소집','사전','설문','명단','답사','정산','취소','연기','변경'];
+function klas(t){const o=new Set(),g=(a,b)=>{for(let i=+a;i<=+b&&i<7;i++)o.add(i+'')};t=t.replace(/\d{1,2}[.\/]\s?\d{1,2}\.?|\d{1,2}:\d{2}/g,' ');
+ t=t.replace(/([1-6])-(\d(?:\s*[,·]\s*\d(?![\d-]))*)/g,(m,a,b)=>{b.match(/\d/g).forEach(n=>o.add(a+'-'+n));return' '});
+ t.replace(/([1-6])\s*[~-]\s*([1-6])\s*(?:G|학년)/g,(m,a,b)=>{g(a,b);return' '}).replace(/([1-6](?:\s*[,·]\s*[1-6])*)\s*(?:G|학년(?!도))/g,(m,a)=>{a.match(/\d/g).forEach(n=>g(n,n));return' '});return o}
+// 월중 행사 한 줄에 여러 행사를 쉼표·빗금으로 적은 것은 하나씩도 견줌 (괄호 안은 나누지 않음)
+function twin(m,d){return[m,...m.split(/[,\/](?![^(]*\))/).map(x=>x.trim()).filter(Boolean)].some(x=>twin1(x,d))}
+function twin1(m,d){if(!same(m,d))return false;const p=m.replace(/\([^)]*\)/g,'');if(JOB.some(w=>d.includes(w)?!m.includes(w):p.includes(w)))return false;
+ for(const u of ['학기','차','기','회']){const r=new RegExp('(\\d+)\\s*'+u+(u==='기'?'(?![가-힣])':'')),a=m.match(r),b=d.match(r);if(a&&b&&a[1]!==b[1])return false}
+ const A=klas(m),B=klas(d);return!A.size||!B.size||[...B].every(x=>A.has(x)||A.has(x[0]))}
 function shown(){const M=EV;if(MODE==='m')return M;const out=[];
- DL.forEach(v=>{let seg=null;v.days.forEach(k=>{if(MODE==='all'&&M.some(m=>m.s<=k&&k<=m.e&&same(m.t,v.t))){seg=null;return}if(seg)seg.e=k;else{seg={...v,s:k,e:k};out.push(seg)}})});
+ DL.forEach(v=>{let seg=null;v.days.forEach(k=>{if(MODE==='all'&&M.some(m=>m.s<=k&&k<=m.e&&twin(m.t,v.t))){seg=null;return}if(seg)seg.e=k;else{seg={...v,s:k,e:k};out.push(seg)}})});
  return MODE==='d'?out:M.concat(out)}
 let ym=TODAY.slice(0,7),sel=TODAY,cur=null,ds=iso(new Date(0));
 // ── 일일계획 화면과 같은 규칙 ──
