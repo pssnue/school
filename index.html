@@ -537,10 +537,11 @@ function go(n){ym=nextYm(ym,n);show()}
 let seq=0,busy=0;
 // 빠르게 보여 주기: ① 이 컴퓨터에 남은 지난 내용 → ② 서버에 보관된 직전 내용(soft) → ③ 지금 시트 내용(load). T[달]=읽은 때, SEEN[달]=③까지 받음
 const T={},SEEN={};
-async function call(f,x){const o={credentials:'omit',redirect:'follow',cache:'no-store'};
- const r=await fetch(f==='save'?API:API+'?api='+f+'&ym='+x,f==='save'?{...o,method:'POST',keepalive:true,body:JSON.stringify(x)}:o);
+async function call(f,x,a,n=0){if(f!=='save'&&n<2)try{return await call1(f,x,a)}catch(e){if(!(e instanceof TypeError||e instanceof SyntaxError||/접속이 많아|연결하지/.test(e.message)))throw e;await new Promise(r=>setTimeout(r,1500+Math.random()*2500));return call(f,x,a,n+1)}return call1(f,x,a)}
+async function call1(f,x,a){const o={credentials:'omit',redirect:'follow',cache:'no-store'};
+ const r=await fetch(f==='save'?API:API+'?api='+f+'&ym='+x+(a?'&after='+a:''),f==='save'?{...o,method:'POST',keepalive:true,body:JSON.stringify(x)}:o);
  if(!r.ok)throw new Error('서버에 연결하지 못했습니다. 잠시 뒤 다시 해 주세요.');
- const j=await r.json();if(j&&j.error)throw new Error(j.error.replace(/^(Exception|Error):\s*/,''));return j}
+ const j=await r.json();if(j&&j.error)throw new Error(j.error.replace(/^(Exception|Error):\s*/,''));if(f==='save'&&(x.kind==='b'||x.kind==='n')&&j.t)BAFT=j.t;return j}
 function keep(m,v){try{v?localStorage.setItem('sch:'+m,JSON.stringify(v)):localStorage.removeItem('sch:'+m)}catch(x){}}
 function recall(){try{Object.keys(localStorage).filter(k=>k.startsWith('sch:')).forEach(k=>{const r=JSON.parse(localStorage.getItem(k)||'null');if(!r||!r.ev||!r.days||!r.tabs||Date.now()-r.t>7*864e5){localStorage.removeItem(k);return}T[r.ym]=r.t;delete r.t;MEM[r.ym]=r});build()}catch(x){}}
 function why(x){const t=String(x&&x.message||x).replace(/^(Exception|Error):\s*/,'');return /fetch|network|load failed|abort/i.test(t)||x instanceof TypeError?'인터넷 연결이 끊겨 저장됐는지 확인하지 못했습니다. 화면을 확인한 뒤 다시 해 주세요.':x instanceof SyntaxError?'서버가 잠시 답하지 않습니다. 잠시 뒤 다시 해 주세요.':t}
@@ -654,6 +655,7 @@ function vdraw(f){if(!f&&!$('ddlg').open)return;if(!seen(VD))VD=sel;const d=D(VD
  if(h!==VH){VH=h;$('dbd2').innerHTML=h}}
 // ── 업데이트 기록 ── 선생님들이 쓰는 기능만 쉬운 말로 적음. 새 버전을 올릴 때 맨 위에 한 줄 추가 (맨 위 번호가 화면의 버전 글씨가 됨)
 const CHANGES=[
+['v62','2026.12.25.',['여러 명이 저장하는 동안 열어도 일정이 빨리 뜸','둘이 같은 특별실 예약을 고치면 나중 사람에게 알려 줌','최근 바뀐 일정에 옛 내용이 나오던 문제 고침']],
 ['v61','2026.12.25.',['기간 막대와 같은 이름으로 날마다 또 적힌 일정은 달력에 막대만 보임 (종합실습·운영실습)','노동절·제헌절을 휴일색으로']],
 ['v60','2026.12.24.',['내 메모를 급식 위로 옮김']],
 ['v59','2026.12.24.',['내 메모: 나만 보는 메모, 적으면 바로 저장']],
@@ -770,7 +772,7 @@ let Q=Promise.resolve(),pn=0;
 function send(op,done){store($('fn').value.trim());op.name=$('fn').value.trim();op.ym=ym;op.v=5;
  const q={n:++pn,op,cur,f:{kd:rv('kd'),wh:rv('wh'),v:['ft','fs','fe','fh','fb','fn','fds'].map(k=>[k,$(k).value]),m:many()}},ms=new Set([op.s,op.kind==='d'?op.e:'',op.old&&op.old.s,...Object.keys(op.refs||{}),...(op.days||[])].filter(Boolean).map(d=>d.slice(0,7)));
  q.wait=[...ms];PEND.push(q);$('dlg').close();build();draw();
- Q=Q.then(()=>call('save',op)).then(r=>{q.t=r.t;build();draw();msg(done);setTimeout(recent,1500);return Promise.all(q.wait.map(m=>call('load',m).then(z=>{SEEN[m]=1;if(put(z)){draw();if(m===ym)ok_(z)}}).catch(()=>{delete SEEN[m]})))},x=>{
+ Q=Q.then(()=>call('save',op)).then(r=>{q.t=r.t;build();draw();msg(done);setTimeout(()=>recent(r.t),1500);return Promise.all(q.wait.map(m=>call('load',m,r.t).then(z=>{SEEN[m]=1;if(put(z)){draw();if(m===ym)ok_(z)}}).catch(()=>{delete SEEN[m]})))},x=>{
   PEND=PEND.filter(v=>v!==q);build();draw();const t=String(x&&x.message||x).replace(/^(Exception|Error):\s*/,''),net=why(x);
   if(/그사이/.test(t)||op.action==='delete'||$('dlg').open)msg((op.t?'‘'+op.t+'’ 저장 안 됨: ':'')+net);else{edit(q.cur,q.f.v[1][1]);rs('kd',q.f.kd);rs('wh',q.f.wh);q.f.v.forEach(([k,v])=>$(k).value=v);$('dlg').dataset.dirty=1;$('fmany').checked=!!q.f.m;kd();fmset();const em='저장하지 못했습니다. '+net;$('er').textContent=em;$('er').dataset.keep=1;setTimeout(()=>{$('er').textContent=em;delete $('er').dataset.keep},60)}
   show()})}
@@ -852,17 +854,18 @@ $('rcb').onclick=e=>{e.stopPropagation();const p=$('rcp'),open=p.hidden;p.hidden
 $('rcp').querySelector('.px').onclick=()=>{$('rcp').hidden=true;$('rcb').setAttribute('aria-expanded',false)};
 document.addEventListener('mousedown',e=>{if(!$('rcp').hidden&&!e.target.closest('#rcp')&&!e.target.closest('#rcb')){$('rcp').hidden=true;$('rcb').setAttribute('aria-expanded',false)}});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rcp').hidden=true});
-async function recent(){try{const r=await fetch(API+'?api=recent',{credentials:'omit',cache:'no-store'}),j=await r.json();if(j.error)throw new Error(j.error);REC=j.rows||[];recDraw();recBadge()}catch(x){if(!REC)$('recent').innerHTML='<p class="mt">불러오지 못했습니다.</p>'}}
+async function recent(a){try{const r=await fetch(API+'?api=recent'+(a>1?'&after='+a:''),{credentials:'omit',cache:'no-store'}),j=await r.json();if(j.error)throw new Error(j.error);REC=j.rows||[];recDraw();recBadge()}catch(x){if(!REC)$('recent').innerHTML='<p class="mt">불러오지 못했습니다.</p>'}}
 function recDraw(){if(!REC)return;const tb=t=>{const m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return (+m[2])+'.'+(+m[3])+'.('+W[D(t).getDay()]+')';const k=t.match(/^(\d{1,2})월중/);return k?k[1]+'월 월중':t==='2월 신학기 준비'?'2월 신학기':t},
   A={'추가':'넣음','수정':'고침','삭제':'지움','add':'넣음','edit':'고침','delete':'지움'};
  $('recent').innerHTML=REC.length?REC.slice(0,RECN).map(r=>{const txt=(r.a==='삭제'||r.a==='delete'?r.b:r.x||r.b).split(' | ').filter(Boolean),t=txt.find(x=>!/^(📌|👩|👧|\[)/.test(x)&&!/^\d{1,2}:\d{2}/.test(x))||txt[0]||'';
    return `<a class="rc1" data-t="${esc(r.tab)}"><span class="rw">${esc(r.at.slice(5,16).replace('-','.').replace(' ',' '))} · ${esc(r.by||'')}</span><span><b>${esc(tb(r.tab))}</b> ${esc(A[r.a]||r.a)} · ${esc(t.slice(0,60))}</span></a>`}).join('')+(REC.length>RECN?'<button type="button" class="lk2" id="rcm">더 보기</button>':''):'<p class="mt">바뀐 일정이 없습니다.</p>'}
 $('recent').onclick=e=>{if(e.target.id==='rcm'){RECN+=25;recDraw();return}const a=e.target.closest('.rc1');if(a&&/^\d{4}-\d{2}-\d{2}$/.test(a.dataset.t)){$('rcp').hidden=true;if(TAB!=='cal')document.querySelector('#tabs [data-v=cal]').click();pick(a.dataset.t)}};
 setTimeout(recent,1500);setInterval(()=>{if(!document.hidden)recent()},180000);
+let BAFT=1;   // 내가 예약을 저장한 시각 (이 뒤에 읽은 것만 받음)
 async function bload(force){const a=rday.slice(0,7)+'-01',z=add(nextYm(rday.slice(0,7),2)+'-01',-1),k=a+'~'+z;
  if(!force&&BKR===k&&BK)return;if(BKR!==k){try{const o=JSON.parse(localStorage.getItem('bk:'+k)||'null');if(o){BK=o;BKR=k;rdraw();empDraw()}}catch(x){}}
  if(!BK)$('rinfo').textContent='불러오는 중…';
- try{const r=await fetch(API+'?api=book&from='+a+'&to='+z,{credentials:'omit',cache:'no-store'}),j=await r.json();if(j.error)throw new Error(j.error);if(k!==rday.slice(0,7)+'-01~'+add(nextYm(rday.slice(0,7),2)+'-01',-1))return;const eq=!BERR&&BKR===k&&JSON.stringify(BK)===JSON.stringify(j);BERR=0;if(eq||(DRG.a&&BK&&BKR===k))return;BK=j;BKR=k;try{localStorage.setItem('bk:'+k,JSON.stringify(j))}catch(x){}rdraw();empDraw()}
+ try{const r=await fetch(API+'?api=book&from='+a+'&to='+z+'&after='+BAFT,{credentials:'omit',cache:'no-store'}),j=await r.json();if(j.error)throw new Error(j.error);if(k!==rday.slice(0,7)+'-01~'+add(nextYm(rday.slice(0,7),2)+'-01',-1))return;const eq=!BERR&&BKR===k&&JSON.stringify(BK)===JSON.stringify(j);BERR=0;if(eq||(DRG.a&&BK&&BKR===k))return;BK=j;BKR=k;try{localStorage.setItem('bk:'+k,JSON.stringify(j))}catch(x){}rdraw();empDraw()}
  catch(x){BERR=1;$('rinfo').textContent='예약 정보를 불러오지 못했습니다. '+why(x)}}
 let MROOM='',BERR=0;
 $('mbr').onclick=e=>{const b=e.target.closest('button');if(!b)return;MROOM=b.dataset.r;rdraw()};
@@ -943,10 +946,10 @@ function bview(id){const x=BK.items.concat(BPEND).find(v=>v.id===id);if(!x)retur
  $('bvt').textContent=`${x.d} ${x.s}~${x.e}\n교실: ${x.rooms.join(', ')}\n사용: ${x.who}\n입력: ${x.by||''}`;$('bdlg').showModal()}
 async function bsend(op,ok,x0){let bad='';op.kind='b';op.name=store();$('svg').hidden=false;$('svt').textContent=op.action==='delete'?'예약 취소하는 중…':'예약을 저장하는 중…';
  try{const r=await call('save',op);msg(ok);await bload(true)}catch(x){bad=why(x);BPEND=[];BERR=1;msg('저장하지 못했습니다. '+bad);await bload(true)}finally{BPEND=[];rdraw();$('svg').hidden=!PEND.some(q=>!q.t)}
- if(bad&&(op.action==='add'||op.action==='edit')&&!document.querySelector('dialog[open]')){bopen(op.rooms,op.s,op.e);if(x0)BEDIT=x0;$('bd').value=op.d;$('bw').value=op.who;$('bdlg').dataset.dirty=1;if(x0){$('bt').textContent='예약 고치기';$('bsv').textContent='고치기'}$('ber').textContent='저장하지 못했습니다. '+bad}}
+ if(bad&&(op.action==='add'||op.action==='edit')&&!document.querySelector('dialog[open]')){bopen(op.rooms,op.s,op.e);if(x0)BEDIT=(BK&&BK.items||[]).find(v=>v.id===x0.id)||x0;$('bd').value=op.d;$('bw').value=op.who;$('bdlg').dataset.dirty=1;if(x0){$('bt').textContent='예약 고치기';$('bsv').textContent='고치기'}$('ber').textContent='저장하지 못했습니다. '+bad}}
 $('bsv').onclick=()=>{if(bchk())return;const f=bform();if(!f.rooms.length){$('ber').textContent='교실을 골라 주세요.';return}if(!f.who){$('ber').textContent='사용하는 반이나 용도를 적어 주세요.';$('bw').focus();return}if(!$('bn').value.trim()){$('ber').textContent='입력하는 사람 이름을 적어 주세요.';$('bn').focus();return}store($('bn').value.trim());
  const R=bruns();if(BEDIT&&R.length>1){$('ber').textContent='고칠 때는 이어진 시간 하나만 고를 수 있습니다.';return}$('bdlg').close();rday=f.d;
- if(BEDIT){const x=BEDIT,x1={...x};BEDIT=null;Object.assign(x,{d:f.d,rooms:f.rooms,s:f.s,e:f.e,who:f.who,pend:1});rdraw();bsend({action:'edit',id:x.id,...f},'예약을 고쳤습니다.',x1);return}
+ if(BEDIT){const x=BEDIT,x1={...x};BEDIT=null;Object.assign(x,{d:f.d,rooms:f.rooms,s:f.s,e:f.e,who:f.who,pend:1});rdraw();bsend({action:'edit',id:x.id,...f,old:{d:x1.d,rooms:x1.rooms,s:x1.s,e:x1.e,who:x1.who}},'예약을 고쳤습니다.',x1);return}
  if(R.length>1){BPEND=R.map((r,i)=>({...f,s:r.s,e:r.e,id:'p'+Date.now()+i,by:store(),pend:1}));rdraw();bmulti(f,R);return}
  BPEND=[{...f,id:'p'+Date.now(),by:store(),pend:1}];rdraw();bsend({action:'add',...f},'예약했습니다.')};
 async function bmulti(f,R){$('svg').hidden=false;$('svt').textContent='예약을 저장하는 중…';let bad='';
@@ -1078,7 +1081,7 @@ function vopen(x,T){VC={x,s:T.s,e:T.e};$('vtx').textContent=`${x.who}\n${x.d}  $
  $('vn').value=store();$('ver').textContent='';$('vdlg').showModal();setTimeout(()=>$($('vn').value?'vsv':'vn').focus(),50)}
 $('vcx').onclick=()=>$('vdlg').close();$('vf').onsubmit=e=>e.preventDefault();
 $('vsv').onclick=()=>{const n=$('vn').value.trim();if(!n){$('ver').textContent='입력하는 사람 이름을 적어 주세요.';$('vn').focus();return}store(n);$('vdlg').close();
- const {x,s,e}=VC,o={s:x.s,e:x.e};x.s=s;x.e=e;x.pend=1;rdraw();bsend({action:'move',id:x.id,s,e},'예약 시간을 옮겼습니다 ('+o.s+' → '+s+').')};
+ const {x,s,e}=VC,o={s:x.s,e:x.e};x.s=s;x.e=e;x.pend=1;rdraw();bsend({action:'move',id:x.id,s,e,old:{d:x.d,rooms:x.rooms,s:o.s,e:o.e,who:x.who}},'예약 시간을 옮겼습니다 ('+o.s+' → '+s+').')};
 function dtarget(e){if(DRG.k==='b')return btarget(e);const a=DRG.a,col=document.elementFromPoint(e.clientX,e.clientY)?.closest('.bc');
  if(!col||col.dataset.r!==a.room)return{kind:'no',why:'같은 교실 안에서만 옮길 수 있습니다',bell:null};
  if(col===DRG.from)return{kind:'',bell:null};
