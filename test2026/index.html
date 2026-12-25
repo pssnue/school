@@ -246,7 +246,7 @@ button.or{width:100%;border:0;border-top:1px solid var(--line);background:none;t
 @media(max-width:760px){#ddlg{padding:0!important}#ddlg .vh{gap:5px;padding:10px}#ddlg h3{min-width:0;font-size:17px}#ddlg .vh button{padding:7px 9px;font-size:13.5px}}
 label .lh{font-weight:400;color:#5d6963;font-size:12.5px;margin-left:4px;white-space:nowrap}
 @media (max-height:780px){dialog{padding:14px 18px}dialog label{margin:6px 0 3px}dialog textarea{min-height:52px}dialog h3{font-size:16px}.dh{margin-bottom:6px}dialog .bt{bottom:-14px;margin-top:10px}}
-</style>
+.nb{white-space:nowrap}</style>
 <style>
 /* 12.11 일일계획 화면과 맞춤: 남색(테마 C), 구분 색(교사 주황·학생 녹색·전체 남색), 시간 칩, 단어 단위 줄바꿈 */
 :root{--g:#1f3a5f;--g2:#e4ebf4;--bg:#f2f4f7;--line:#e2e7ee;--wt:#8a4b0f;--wt-bg:#fbeedc;--ws:#2f6b55;--ws-bg:#e2f0e9;--wa:#1f3a5f;--wa-bg:#e4ebf4}
@@ -463,7 +463,9 @@ let ym=TODAY.slice(0,7),sel=TODAY,cur=null,ds=iso(new Date(0));
 // 웹 주소는 눌러서 바로 열리게 (나머지 글은 형광펜 규칙 그대로)
 const URLRE=/(https?:\/\/[^\s<>"'()]+[^\s<>"'().,;:!?]|(?:www\.|(?:bit\.ly|tinyurl\.com|forms\.gle|han\.gl|me2\.do|vo\.la|url\.kr|naver\.me|goo\.gl)\/)[^\s<>"'()]+[^\s<>"'().,;:!?])/gi;
 function hlk(t){t=String(t||'');let o='',i=0;t.replace(URLRE,(m,_,p)=>{o+=hl(t.slice(i,p))+'<a class="ul" href="'+esc(/^https?:/i.test(m)?m:'https://'+m)+'" target="_blank" rel="noopener">'+esc(m)+'</a>';i=p+m.length;return m});return o+hl(t.slice(i))}
-function hl(t){return esc(t).replace(/~?\d{1,2}[.\/]\s?\d{1,2}\.?\s?\([월화수목금토일]\)(?:\s?까지)?|~?\d{1,2}[.\/]\s?\d{1,2}\.?\s?까지|~?\d{1,2}:\d{2}(?:\s?~\s?\d{1,2}:\d{2}|~)?(?:\s?까지)?|오늘 중(?:으로)?/g,'<mark>$&</mark>')}
+// 4-1, 6-3반, (4-1,2)처럼 반 번호가 줄 가운데서 갈라지지 않게
+const nb=t=>esc(t).replace(/(^|[^\d-])(\(?\d-\d{1,2}(?![\d-])(?:[,~·]\s?\d{1,2}(?:-\d{1,2})?(?!\d))*\)?반?)/g,'$1<span class="nb">$2</span>');
+function hl(t){return nb(t).replace(/~?\d{1,2}[.\/]\s?\d{1,2}\.?\s?\([월화수목금토일]\)(?:\s?까지)?|~?\d{1,2}[.\/]\s?\d{1,2}\.?\s?까지|~?\d{1,2}:\d{2}(?:\s?~\s?\d{1,2}:\d{2}|~)?(?:\s?까지)?|오늘 중(?:으로)?/g,'<mark>$&</mark>')}
 const NEWIT=/^(\*|※|-|•|·|▶|▷|○|◦|ㆍ|\d+[).]|\(\d+\)|[①-⑳]|[\u2600-\u27bf]|[\ud83c-\ud83e])/;
 // 세부 내용 줄 정리: 글머리표 없이 이어진 줄은 앞줄에 붙이고, *·※·1) 등은 따로
 function lines(s){const bl=/^•/m.test(s),out=[];String(s||'').split('\n').forEach(raw=>{const has=/^\s*•/.test(raw),l=raw.replace(/^\s*•\s*/,'').replace(/\s+/g,' ').trim();if(!l)return;if(bl&&!has&&out.length&&!NEWIT.test(l)&&!l.includes(':')&&!out[out.length-1].includes(':'))out[out.length-1]+=' '+l;else out.push(l)});return out}
@@ -472,7 +474,7 @@ function dropTime(a,h){const m=String(h||'').match(/^(\d{1,2}:\d{2})/);if(!m||!a
 const WO={전체:1,교사:2,학생:3},tk=h=>{const m=String(h||'').match(/(\d{1,2}):(\d{2})/);return m?m[1]*60+ +m[2]:1e5};
 // 달력 순서: 월중 행사(휴일 → 시간순 → 종일) 다음에 일일계획(전체 → 교사 → 학생, 시간순, 종일은 맨 뒤)
 const ord=(x,y)=>(x.d||0)-(y.d||0)||(x.d?WO[x.w]-WO[y.w]:(kind(y.t)===4)-(kind(x.t)===4))||tk(x.h)-tk(y.h);
-function evb(e,x){if(e.d)return `<button class="ev dy${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="${esc((e.h?e.h+' ':'')+e.t)}&#10;(일일계획 · 눌러서 고치기)"><i class="w${({교사:1,학생:2,전체:3})[e.w]}">${e.w}</i>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`;return `<button class="ev k${kind(e.t)}${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="${esc((e.h?e.h+' ':'')+e.t)}&#10;(${e.ro?'비고 칸의 내용 · 시트에서 고침':'눌러서 고치기'})"${e.ro?' disabled':''}>${e.h?'<b>'+esc(e.h)+'</b>':''}${esc(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`}
+function evb(e,x){if(e.d)return `<button class="ev dy${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="${esc((e.h?e.h+' ':'')+e.t)}&#10;(일일계획 · 눌러서 고치기)"><i class="w${({교사:1,학생:2,전체:3})[e.w]}">${e.w}</i>${e.h?'<b>'+esc(e.h)+'</b>':''}${nb(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`;return `<button class="ev k${kind(e.t)}${e.pend===1?' pend':''}" data-id="${e.id}" style="${x||''}" title="${esc((e.h?e.h+' ':'')+e.t)}&#10;(${e.ro?'비고 칸의 내용 · 시트에서 고침':'눌러서 고치기'})"${e.ro?' disabled':''}>${e.h?'<b>'+esc(e.h)+'</b>':''}${nb(e.t)}${e.pend===1?'<em class="pd">저장 중</em>':''}</button>`}
 // 달력: 달별 보기(앞뒤 달 날짜·일정은 흐리게) / 흐름 보기(이번 달일 때 지난주를 첫 줄, 이번 주를 둘째 줄에 두고 6주를 이어서). 이번 주 줄은 진하게
 let FLOW=(()=>{try{return LSX.getItem('flow')==='1'}catch(x){return false}})();
 // 학교교육과정 주차: 학기가 시작한 주부터 누적 (1학기 1주 = 3월 개학 주, 2학기 1주 = 2학기 개학 주, 겨울방학·2월까지 이어 셈). 달은 그 주 목요일 기준
@@ -524,7 +526,7 @@ function day(){
  $('prs').textContent=lab+(x?'':' · 일일계획이 없는 날');$('go').hidden=!x;$('go').href=VIEW+'?d='+sel;
  {const r=x&&x.rollSum?`<span>재적 <b>${x.rollSum}</b> <small>(${x.roll.join('·')})</small></span>${x.backSum?`<span>귀국 <b>${x.backSum}</b></span>`:''}${x.all?`<span>총 <b>${x.all}</b></span>`:''}`:'',k=x&&x.care&&x.care.length?`<span>돌봄 <b>${x.care.join('·')}</b></span>`:'',w=x&&x.warn?`<span class="wn">${esc(x.warn)}</span>`:'',e=$('strip'),mh=Object.keys(DAYS).some(k=>k.slice(0,7)===sel.slice(0,7)&&(DAYS[k].rollSum||DAYS[k].warn||(DAYS[k].care&&DAYS[k].care.length)));e.innerHTML=w||r||k?w+(r||k?`<span style="font-weight:700">${lab}</span>`:'')+r+k:`<span style="font-weight:700">${lab}</span><span style="color:var(--sub)">재적·돌봄 정보가 없는 날</span>`;e.hidden=!(w||r||k||mh)}
  const it=DL.filter(v=>v.days.includes(sel)).sort((a,b)=>o[a.w]-o[b.w]||tk(a.h)-tk(b.h));
- $('items').innerHTML=it.length?it.map(i=>`<button class="it${i.pend===1?' pend':''}" data-id="${i.id}" title="눌러서 고치기"><span class="wh w${({교사:1,학생:2,전체:3})[i.w]}">${i.w}</span><span class="tm">${esc(i.h)}</span><span><span class="ti">${esc(i.t)}</span>${i.pend===1?'<em class="pd">저장 중</em>':''}<br><span class="de">${dropTime(lines(i.b),i.h).map(l=>(NEWIT.test(l)?'':'· ')+hlk(l)).concat(i.note?['<b>'+hlk(i.note)+'</b>']:[]).join('\n')}</span></span></button>`).join(''):'<p class="mt">'+(x||!MEM[sel.slice(0,7)]?(x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'이 날은 등록된 안내가 없습니다.':'불러오는 중…'):'이 날은 아직 일일계획이 없습니다.')+'</p>';
+ $('items').innerHTML=it.length?it.map(i=>`<button class="it${i.pend===1?' pend':''}" data-id="${i.id}" title="눌러서 고치기"><span class="wh w${({교사:1,학생:2,전체:3})[i.w]}">${i.w}</span><span class="tm">${esc(i.h)}</span><span><span class="ti">${nb(i.t)}</span>${i.pend===1?'<em class="pd">저장 중</em>':''}<br><span class="de">${dropTime(lines(i.b),i.h).map(l=>(NEWIT.test(l)?'':'· ')+hlk(l)).concat(i.note?['<b>'+hlk(i.note)+'</b>']:[]).join('\n')}</span></span></button>`).join(''):'<p class="mt">'+(x||!MEM[sel.slice(0,7)]?(x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'이 날은 등록된 안내가 없습니다.':'불러오는 중…'):'이 날은 아직 일일계획이 없습니다.')+'</p>';
  $('trip').innerHTML=x&&x.trip.length?x.trip.map(t=>'<p class="mt">'+esc(t)+'</p>').join(''):'<p class="mt">등록된 출장이 없습니다.</p>';
  const vl=x?[['녹색',x.green],['준비물실',x.prep],['책누리',x.book&&fmt2(x.book)],[x.label,x.ijak&&fmt2(x.ijak)],['이작전',x.ijak2&&fmt2(x.ijak2)]].filter(v=>v[1]&&v[1].replace(/[\/\s]/g,'')):[];function fmt2(t){if(!/\//.test(t))return t;const a=t.split(/\s*[\/\n]\s*/).map(v=>v.trim()).filter(Boolean),q=[];for(let k=0;k<a.length;k++)q.push(/^\d/.test(a[k])&&a[k+1]&&!/^\d/.test(a[k+1])?a[k]+' '+a[++k]:a[k]);return q.join('\n')}
  // 아여발은 하루지만 그 주 내내 '이번 주 아여발'로 보여 줌 (그 주 일~토 날짜 탭 중 J2가 아여발인 날의 명단)
@@ -565,7 +567,7 @@ async function show(quiet){if(!quiet)draw();meal(ym);const m=ym,my=++seq;
   if(my!==seq)return;if(m===ym)ok_(r);
   for(const q of [nextYm(m,1),nextYm(m,-1)])if(!SEEN[q]&&my===seq){try{const z=await call('load',q);if(busy||my!==seq)return;SEEN[q]=1;if(put(z))draw()}catch(x){}}
  }catch(x){if(m===ym&&my===seq)stat((MEM[m]?'지난번 내용입니다 · ':'')+'새로 불러오지 못했습니다. 인터넷 연결을 확인하고 새로고침해 주세요.')}}
-function ok_(r){const d=new Date();stat((r.month?'':'이 달은 '+r.title+' 시트의 월중 행사에 없는 달입니다 · ')+'시트와 맞춘 시각 '+p(d.getHours())+':'+p(d.getMinutes()))}
+function ok_(r){const d=new Date();stat((r.month?'':'이 달은 '+r.title+' 시트의 월중 행사에 없는 달입니다 · ')+(r.mbad?'‘'+r.mbad+'’ 탭에서 날짜 칸(맨 왼쪽 열)을 찾지 못해 월중 행사를 보여 주지 못했습니다 · ':'')+'시트와 맞춘 시각 '+p(d.getHours())+':'+p(d.getMinutes()))}
 setInterval(()=>{if(!document.hidden&&!$('dlg').open&&!busy)show(1)},30000);
 function daychk(){if(new Date(Date.now()+9*36e5).toISOString().slice(0,10)===DAY0||document.querySelector('dialog[open]')||PEND.length||BPEND.length||$('q').value.trim()||DRG.a)return false;location.reload();return true}
 setInterval(daychk,60000);
@@ -642,7 +644,7 @@ function oday(){if(MOB.matches)return;const C=ocls(),my=OMY,g=my?(/^[123]/.test(
    h+=R.length?R.map(r=>`<div class="or"><b>${esc(r.p||r.s)}</b><span>${esc(r.t)}${r.x?' <small>'+esc(r.x)+'</small>':''}<br><small>${esc(r.m)}</small></span></div>`).join(''):'<p class="mt">'+(school(sel)?'쓰는 특별실이 없습니다.':'수업일이 아닙니다.')+'</p>'}
  const L=EV.filter(e=>e.s<=sel&&sel<=e.e).concat(DL.filter(e=>e.days.includes(sel))).sort(ord).filter(e=>omatch(e.t+'\n'+(e.d?e.b:''),my));
  h+='<h4>관련 일정</h4>'+(L.length?L.map(e=>{let sn='';if(e.d&&!omatch(e.t,my)){const l=lines(e.b).find(l=>omatch(l,my));if(l)sn='<br><small>'+esc(l)+'</small>'}
-  return `<button type="button" class="or ob" data-id="${esc(e.id)}"${e.ro?' disabled':''}><b class="wh ${e.d?'w'+({교사:1,학생:2,전체:3})[e.w]:'wm'}">${e.d?e.w:'월중'}</b><span>${e.h?'<b>'+esc(e.h)+'</b> ':''}${esc(e.t)}${sn}</span></button>`}).join(''):'<p class="mt">'+'우리 '+(my.length>1?'반이나 ':'')+'학년이 적힌 일정이 없습니다.</p>');
+  return `<button type="button" class="or ob" data-id="${esc(e.id)}"${e.ro?' disabled':''}><b class="wh ${e.d?'w'+({교사:1,학생:2,전체:3})[e.w]:'wm'}">${e.d?e.w:'월중'}</b><span>${e.h?'<b>'+esc(e.h)+'</b> ':''}${nb(e.t)}${sn}</span></button>`}).join(''):'<p class="mt">'+'우리 '+(my.length>1?'반이나 ':'')+'학년이 적힌 일정이 없습니다.</p>');
  $('oday').innerHTML=h}
 // 지금 가진 예약 자료가 고른 날짜를 담고 있는지
 function oin(){const a=BKR.split('~');return a.length===2&&a[0]<=sel&&sel<=a[1]}
@@ -658,6 +660,7 @@ function vdraw(f){if(!f&&!$('ddlg').open)return;if(!seen(VD))VD=sel;const d=D(VD
  if(h!==VH){VH=h;$('dbd2').innerHTML=h}}
 // ── 업데이트 기록 ── 선생님들이 쓰는 기능만 쉬운 말로 적음. 새 버전을 올릴 때 맨 위에 한 줄 추가 (맨 위 번호가 화면의 버전 글씨가 됨)
 const CHANGES=[
+['v65','2026.12.25.',['시트에서 날짜 탭 이름을 바꾸거나 지워도 그달 일정이 바로 뜸','4-1, 6-3반 같은 반 번호가 줄 가운데서 갈라지지 않음','예전 아이폰·아이패드에서도 화면이 뜸','25:99처럼 없는 시간이나 끝이 시작보다 빠른 시간은 저장 전에 알려 줌']],
 ['v64','2026.12.25.',['비워 둔 고정 수업 자리에 다른 반이 예약했으면 되돌리기를 막고 알려 줌','특별실 예약이 몰려도 덜 막힘']],
 ['v63','2026.12.25.',['접속이 몰려 특별실 예약이 안 뜰 때 스스로 다시 불러옴','한 번에 120일이 넘는 일정은 빠뜨리지 않고 나누어 넣으라고 알려 줌']],
 ['v62','2026.12.25.',['여러 명이 저장하는 동안 열어도 일정이 빨리 뜸','둘이 같은 특별실 예약을 고치면 나중 사람에게 알려 줌','최근 바뀐 일정에 옛 내용이 나오던 문제 고침']],
@@ -784,7 +787,7 @@ function send(op,done){store($('fn').value.trim());op.name=$('fn').value.trim();
   show()})}
 function base(a){const d=cur?!!cur.d:rv('kd')==='d';return d?{kind:'d',action:a,refs:cur?cur.refs:{},bullet:cur?cur.bullet:'',ow:cur?cur.who:'',note:cur?cur.note:''}:{kind:'m',action:a,old:cur?{s:cur.s,raw:cur.raw}:null}}
 $('sv').onclick=()=>{const t=$('ft').value.replace(/\s*\n\s*/g,' ').trim(),s=$('fs').value,e=$('fe').value,h=$('fh').value.replace(/\s+/g,'').replace(/(^|~)(\d):/g,'$10$2:');if(!t){$('er').textContent='일정 내용을 적어 주세요.';$('ft').focus();return}if(!s){$('er').textContent='날짜를 골라 주세요.';$('fs').focus();return}if(e&&e<s){$('fe').setCustomValidity('끝나는 날이 시작하는 날보다 빠릅니다.');$('fe').reportValidity();return}
- if(h&&!/^\d{1,2}:\d{2}(~(\d{1,2}:\d{2})?)?$/.test(h)){$('er').textContent='시간은 15:00 또는 15:00~16:30처럼 적어 주세요. 종일이면 비워 두세요.';$('fh').focus();return}
+ if(h&&(!/^([01]\d|2[0-3]):[0-5]\d(~(([01]\d|2[0-3]):[0-5]\d)?)?$/.test(h)||(h.length>6&&h.slice(6)<=h.slice(0,5)))){$('er').textContent=/^([01]\d|2[0-3]):[0-5]\d~([01]\d|2[0-3]):[0-5]\d$/.test(h)?'끝나는 시간이 시작 시간보다 빠릅니다.':'시간은 15:00 또는 15:00~16:30처럼 적어 주세요. 종일이면 비워 두세요.';$('fh').focus();return}
  if(chk())return;
  if(!$('fn').value.trim()){$('er').textContent='입력하는 사람 이름을 적어 주세요. (입력기록에 남음, 한 번 적으면 기억함)';$('fn').focus();return}
  if(many()){const days=fprev();if(!days.length){$('er').textContent='넣을 수 있는 날짜가 없습니다.';return}if(days.length>120){$('er').textContent='한 번에 120일까지 넣을 수 있습니다. 나누어 넣어 주세요.';return}if(!seen(days[0]))ym=days[0].slice(0,7);sel=days[0];send({...base('add'),t,s:days[0],e:days[0],h,w:rv('wh'),b:$('fb').value,days},days.length+'일에 넣었습니다.');return}
@@ -843,7 +846,7 @@ function doneSet(){try{return new Set(JSON.parse(LSX.getItem('todo_done')||'[]')
 // 마감일 읽기: '12.21.(월)까지', '12/21 까지', '12월 21일까지', '~12.21.', '21일까지'(같은 달), '12.21. 마감·제출'
 function dueOf(x,base){const Y0=+base.slice(0,4),M0=+base.slice(5,7),mk=(mo,da)=>{if(!(mo>=1&&mo<=12&&da>=1&&da<=31))return '';const y=mo<M0-6?Y0+1:mo>M0+6?Y0-1:Y0;return y+'-'+p(mo)+'-'+p(da)},W7='(?:\\s*\\(\\s*[월화수목금토일]\\s*\\))?',D1='(\\d{1,2})\\s*(?:[.\\/]|월)\\s*(\\d{1,2})\\s*(?:일|\\.)?';
  let m=x.match(new RegExp(D1+W7+'\\s*(?:까지|마감|제출)'))||x.match(new RegExp('~\\s*'+D1));if(m)return mk(+m[1],+m[2]);
- m=x.match(new RegExp('(?<![\\d.\\/월])(\\d{1,2})\\s*일'+W7+'\\s*까지'));if(m)return mk(M0,+m[1]);return ''}
+ m=x.match(new RegExp('(?:^|[^\\d.\\/월])(\\d{1,2})\\s*일'+W7+'\\s*까지'));if(m)return mk(M0,+m[1]);return ''}
 function todo(){const end=add(TODAY,21),L=[],seen=new Set(),dn=doneSet(),pk=(d,t,k,w,g)=>{if(d<TODAY||d>end||seen.has(k))return;seen.add(k);L.push({d,t,k,w,g})};
  EV.filter(e=>!e.ro&&kind(e.t)===3).forEach(e=>pk(e.e||e.s,(e.h?e.h+' ':'')+e.t,'m|'+e.s+'|'+e.t,'',0));
  // 일일계획: 마감일을 적었거나('…까지·마감·제출' 앞의 날짜), '마감·제출' 낱말이 있을 때만 (15:00까지 같은 시간은 빼고)
