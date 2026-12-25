@@ -659,6 +659,7 @@ function vdraw(f){if(!f&&!$('ddlg').open)return;if(!seen(VD))VD=sel;const d=D(VD
  if(h!==VH){VH=h;$('dbd2').innerHTML=h}}
 // ── 업데이트 기록 ── 선생님들이 쓰는 기능만 쉬운 말로 적음. 새 버전을 올릴 때 맨 위에 한 줄 추가 (맨 위 번호가 화면의 버전 글씨가 됨)
 const CHANGES=[
+['v66','2026.12.25.',['최근 바뀐 일정에 [협조]처럼 말머리로 시작하는 제목이 제대로 나옴']],
 ['v65','2026.12.25.',['시트에서 날짜 탭 이름을 바꾸거나 지워도 그달 일정이 바로 뜸','4-1, 6-3반 같은 반 번호가 줄 가운데서 갈라지지 않음','예전 아이폰·아이패드에서도 화면이 뜸','25:99처럼 없는 시간이나 끝이 시작보다 빠른 시간은 저장 전에 알려 줌']],
 ['v64','2026.12.25.',['비워 둔 고정 수업 자리에 다른 반이 예약했으면 되돌리기를 막고 알려 줌','특별실 예약이 몰려도 덜 막힘']],
 ['v63','2026.12.25.',['접속이 몰려 특별실 예약이 안 뜰 때 스스로 다시 불러옴','한 번에 120일이 넘는 일정은 빠뜨리지 않고 나누어 넣으라고 알려 줌']],
@@ -866,7 +867,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')$('rcp').hidden=true
 async function recent(a){try{const j=await jget('?api=recent'+(a>1?'&after='+a:''));if(j.error)throw new Error(j.error);REC=j.rows||[];recDraw();recBadge()}catch(x){if(!REC)$('recent').innerHTML='<p class="mt">불러오지 못했습니다.</p>'}}
 function recDraw(){if(!REC)return;const tb=t=>{const m=t.match(/^(\d{4})-(\d{2})-(\d{2})$/);if(m)return (+m[2])+'.'+(+m[3])+'.('+W[D(t).getDay()]+')';const k=t.match(/^(\d{1,2})월중/);return k?k[1]+'월 월중':t==='2월 신학기 준비'?'2월 신학기':t},
   A={'추가':'넣음','수정':'고침','삭제':'지움','add':'넣음','edit':'고침','delete':'지움'};
- $('recent').innerHTML=REC.length?REC.slice(0,RECN).map(r=>{const txt=(r.a==='삭제'||r.a==='delete'?r.b:r.x||r.b).split(' | ').filter(Boolean),t=txt.find(x=>!/^(📌|👩|👧|\[)/.test(x)&&!/^\d{1,2}:\d{2}/.test(x))||txt[0]||'';
+ $('recent').innerHTML=REC.length?REC.slice(0,RECN).map(r=>{const txt=(r.a==='삭제'||r.a==='delete'?r.b:r.x||r.b).split(' | ').filter(Boolean),t=txt.find(x=>!/^(📌|👩|👧|\[(전체|교사|학생)\]$)/.test(x)&&!/^\d{1,2}:\d{2}/.test(x))||txt[0]||'';
    return `<a class="rc1" data-t="${esc(r.tab)}"><span class="rw">${esc(r.at.slice(5,16).replace('-','.').replace(' ',' '))} · ${esc(r.by||'')}</span><span><b>${esc(tb(r.tab))}</b> ${esc(A[r.a]||r.a)} · ${esc(t.slice(0,60))}</span></a>`}).join('')+(REC.length>RECN?'<button type="button" class="lk2" id="rcm">더 보기</button>':''):'<p class="mt">바뀐 일정이 없습니다.</p>'}
 $('recent').onclick=e=>{if(e.target.id==='rcm'){RECN+=25;recDraw();return}const a=e.target.closest('.rc1');if(a&&/^\d{4}-\d{2}-\d{2}$/.test(a.dataset.t)){$('rcp').hidden=true;if(TAB!=='cal')document.querySelector('#tabs [data-v=cal]').click();pick(a.dataset.t)}};
 setTimeout(recent,1500);setInterval(()=>{if(!document.hidden)recent()},180000);
