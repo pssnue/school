@@ -288,7 +288,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
   <div class="card"><h2 id="vh">봉사·이작전</h2><dl id="vol"></dl></div>
   <nav class="card links"><h2>바로가기</h2>
     <a href="https://docs.google.com/spreadsheets/d/1P5qqeyTZkwr9ToG20st4duhF24v3YjkC8GOfq6_U1Xk/edit" target="_blank" rel="noopener">일일업무계획 시트<small>원본, 직접 입력할 때</small></a>
-    <a href="https://pssnue.github.io/daily/" target="_blank" rel="noopener">일일계획 화면<small>집에서 볼 때</small></a>
+    <a href="https://pssnue.github.io/daily/sample/" target="_blank" rel="noopener">일일계획 화면<small>집에서 볼 때</small></a>
     <button type="button" id="prb">일일업무계획 출력<small id="prs"></small></button>
   </nav>
   <button type="button" id="verb"></button>
@@ -310,7 +310,7 @@ body{word-break:keep-all;overflow-wrap:anywhere}
     <div id="grid"></div></section>
   <div class="low"><div class="low2"><section class="card" id="ocd"><div class="hd2"><h2 id="oh"></h2><select id="omy" aria-label="반 고르기"></select></div><div id="oday"></div></section>
   <section class="card" id="agd"><h2>생활지도 중점</h2><ul class="agl" id="ag1"></ul><h2>업무 상시 안내</h2><ul class="agl" id="ag2"></ul></section></div>
-  <section class="card" id="oold"><div class="hd2"><h2 id="ih"></h2><a id="go" href="https://pssnue.github.io/daily/" hidden>일일계획 화면으로 보기 ›</a></div><div id="items"></div></section>
+  <section class="card" id="oold"><div class="hd2"><h2 id="ih"></h2><a id="go" href="https://pssnue.github.io/daily/sample/" hidden>일일계획 화면으로 보기 ›</a></div><div id="items"></div></section>
   <section class="card" id="ncd"><h2>다가오는 일정</h2><div id="next"></div><div class="tr"><h2>출장</h2><div id="trip"></div></div><div class="tr lk"><h2>상시 안내</h2><p style="margin:4px 0"><a id="lg1">생활지도 중점</a> · <a id="lg2">업무 상시 안내</a></p></div><p class="note" style="margin-top:10px">* 학사일정 운영상 변경될 수 있음</p></section></div>
 </main></div>
 <div class="toast" id="ts" role="status" hidden></div>
@@ -395,7 +395,7 @@ const API='https://script.google.com/macros/s/AKfycbzr73-0dzoT64GrVccW5lIRxctVyK
 const TODAY=(d=>d>'2027-02-28'?'2026-12-14':d)(new Date(Date.now()+9*36e5).toISOString().slice(0,10));   // 샘플: 2026학년도가 끝나면 자료가 많은 12월 14일을 '오늘'로   // 한국 날짜
 const DAY0=new Date(Date.now()+9*36e5).toISOString().slice(0,10);
 let EV=[],DAYS={},TABS=[],PEND=[];const MEM={};   // MEM[달] = 서버에서 받은 자료
-const VIEW='https://pssnue.github.io/daily/';
+const VIEW='https://pssnue.github.io/daily/sample/';
 let MODE='all',DL=[];
 const $=i=>document.getElementById(i),W='일월화수목금토',p=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()),D=s=>new Date(+s.slice(0,4),s.slice(5,7)-1,+s.slice(8)),add=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
