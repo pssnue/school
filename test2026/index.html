@@ -531,9 +531,10 @@ function day(){
  $('items').innerHTML=it.length?it.map(i=>`<button class="it${i.pend===1?' pend':''}" data-id="${i.id}" title="눌러서 고치기"><span class="wh w${({교사:1,학생:2,전체:3})[i.w]}">${i.w}</span><span class="tm">${esc(i.h)}</span><span><span class="ti">${nb(i.t)}</span>${i.pend===1?'<em class="pd">저장 중</em>':''}<br><span class="de">${dropTime(lines(i.b),i.h).map(l=>(NEWIT.test(l)?'':'· ')+hlk(l)).concat(i.note?['<b>'+hlk(i.note)+'</b>']:[]).join('\n')}</span></span></button>`).join(''):'<p class="mt">'+(x||!MEM[sel.slice(0,7)]?(x&&!x.std?'일일계획 양식이 다른 날입니다. 시트에서 확인해 주세요.':x?'이 날은 등록된 안내가 없습니다.':'불러오는 중…'):'이 날은 아직 일일계획이 없습니다.')+'</p>';
  $('trip').innerHTML=x&&x.trip.length?x.trip.map(t=>'<p class="mt">'+esc(t)+'</p>').join(''):'<p class="mt">등록된 출장이 없습니다.</p>';
  const vl=x?[['녹색',x.green],['준비물실',x.prep],['책누리',x.book&&fmt2(x.book)],[x.label,x.ijak&&fmt2(x.ijak)],['이작전',x.ijak2&&fmt2(x.ijak2)]].filter(v=>v[1]&&v[1].replace(/[\/\s]/g,'')):[];function fmt2(t){if(!/\//.test(t))return t;const a=t.split(/\s*[\/\n]\s*/).map(v=>v.trim()).filter(Boolean),q=[];for(let k=0;k<a.length;k++)q.push(/^\d/.test(a[k])&&a[k+1]&&!/^\d/.test(a[k+1])?a[k]+' '+a[++k]:a[k]);return q.join('\n')}
- // 아여발은 하루지만 그 주 내내 '이번 주 아여발'로 보여 줌 (그 주 일~토 날짜 탭 중 J2가 아여발인 날의 명단)
- {const a0=add(sel,-D(sel).getDay());for(let i=0;i<7;i++){const k=add(a0,i),z=DAYS[k];if(k!==sel&&z&&/아여발/.test(z.label||'')&&z.ijak&&z.ijak.replace(/[\/\s]/g,'')){const w=D(k);vl.push(['아여발',fmt2(z.ijak),(w.getMonth()+1)+'.'+w.getDate()+'.('+W[w.getDay()]+') 발표']);break}}}
- $('vh').textContent=lab+(vl.some(v=>/아여발/.test(v[0]))?' 봉사·아여발·이작전':' 봉사·이작전');
+ // 아여발은 하루지만 담임이 미리 준비하게 보여 줌: 발표 전에는 이번 주 명단, 발표가 끝났거나 목·금·토에는 다음 주 명단 (날짜 탭 K2가 아여발인 날)
+{const a0=add(sel,-D(sel).getDay()),ay=n=>{for(let i=0;i<7;i++){const k=add(a0,n+i),z=DAYS[k];if(z&&/아여발/.test(z.label||'')&&z.ijak&&z.ijak.replace(/[\/\s]/g,''))return k}return ''};
+ const k0=ay(0),nx=k0?k0<sel:D(sel).getDay()>3,k=k0&&k0>=sel?k0:nx?ay(7):'';if(k&&k!==sel){const w=D(k);vl.push([(nx?'다음 주 ':'')+'아여발',fmt2(DAYS[k].ijak),(w.getMonth()+1)+'.'+w.getDate()+'.('+W[w.getDay()]+') 발표'])}}
+$('vh').textContent=lab+(vl.some(v=>/아여발/.test(v[0]))?' 봉사·아여발·이작전':' 봉사·이작전');
  meal1();$('vol').innerHTML=vl.length?vl.map(v=>`<dt>${esc(v[0])}${v[2]?'<small class="vd">'+esc(v[2])+'</small>':''}</dt><dd>${esc(v[1])}</dd>`).join(''):'<dd>등록된 명단이 없습니다.</dd>';
  const um=upto(),up=mbar(EV).filter(e=>e.s>=TODAY&&e.s.slice(0,7)<=um).sort(ord).sort((a,b)=>a.s<b.s?-1:a.s>b.s?1:0),ks=[...new Set(up.map(e=>e.s))].slice(0,4);
  $('next').innerHTML=ks.length?ks.map(k=>`<div class="nt"><b>${k.slice(0,4)!==TODAY.slice(0,4)?'<small>'+k.slice(0,4)+'.</small>':''}${+k.slice(5,7)}.${+k.slice(8)}.(${W[D(k).getDay()]})${k===TODAY?'<em class="ntd">오늘</em>':''}</b><span>${up.filter(e=>e.s===k).map(e=>(e.h?'<mark>'+esc(e.h)+'</mark> ':'')+hlk(e.t)).join('\n')}</span></div>`).join(''):'<p class="mt">'+(UPB?'불러오는 중…':'다가오는 일정이 없습니다.')+'</p>'}
@@ -668,6 +669,7 @@ function vdraw(f){if(!f&&!$('ddlg').open)return;if(!seen(VD))VD=sel;const d=D(VD
  if(h!==VH){VH=h;$('dbd2').innerHTML=h}}
 // ── 업데이트 기록 ── 선생님들이 쓰는 기능만 쉬운 말로 적음. 새 버전을 올릴 때 맨 위에 한 줄 추가 (맨 위 번호가 화면의 버전 글씨가 됨)
 const CHANGES=[
+['v68','2026.12.26.',['발표가 끝난 목·금요일에는 다음 주 아여발 명단을 미리 보여 줌']],
 ['v67','2026.12.26.',['여러 날 한꺼번에 넣기가 훨씬 빨라짐, 한 학기 일정도 몇 초 안에 저장','여러 날 넣기에서 쉬는 날과 아직 넣을 수 없는 날을 나누어 알려 줌','같이 넣은 일정과 예약을 \'이 날부터\' 지우기: 도중에 시간이나 선생님이 바뀌었을 때','특별실 예약에 여러 명이 몰려도 누른 차례대로 빠르게 저장']],
 ['v66','2026.12.25.',['최근 바뀐 일정에 [협조]처럼 말머리로 시작하는 제목이 제대로 나옴']],
 ['v65','2026.12.25.',['시트에서 날짜 탭 이름을 바꾸거나 지워도 그달 일정이 바로 뜸','4-1, 6-3반 같은 반 번호가 줄 가운데서 갈라지지 않음','예전 아이폰·아이패드에서도 화면이 뜸','25:99처럼 없는 시간이나 끝이 시작보다 빠른 시간은 저장 전에 알려 줌']],
