@@ -550,7 +550,7 @@ async function call1(f,x,a){const o={credentials:'omit',redirect:'follow',cache:
 function keep(m,v){try{v?LSX.setItem('sch:'+m,JSON.stringify(v)):LSX.removeItem('sch:'+m)}catch(x){}}
 function recall(){try{Object.keys(localStorage).filter(k=>k.startsWith('t26:sch:')).map(k=>k.slice(4)).filter(k=>k.startsWith('sch:')).forEach(k=>{const r=JSON.parse(LSX.getItem(k)||'null');if(!r||!r.ev||!r.days||!r.tabs||Date.now()-r.t>7*864e5){LSX.removeItem(k);return}T[r.ym]=r.t;delete r.t;MEM[r.ym]=r});build()}catch(x){}}
 function why(x){const t=String(x&&x.message||x).replace(/^(Exception|Error):\s*/,'');return /fetch|network|load failed|abort/i.test(t)||x instanceof TypeError?'인터넷 연결이 끊겨 저장됐는지 확인하지 못했습니다. 화면을 확인한 뒤 다시 해 주세요.':x instanceof SyntaxError?'서버가 잠시 답하지 않습니다. 잠시 뒤 다시 해 주세요.':t}
-function msg(t){($('ddlg').open?$('ddlg'):document.body).appendChild($('ts'));$('ts').textContent=t;$('ts').hidden=false;clearTimeout(msg.h);msg.h=setTimeout(()=>$('ts').hidden=true,/못했|안 됨|안 되/.test(t)?10000:4000)}
+function msg(t){($('ddlg').open?$('ddlg'):document.body).appendChild($('ts'));$('ts').textContent=t;$('ts').hidden=false;clearTimeout(msg.h);msg.h=setTimeout(()=>$('ts').hidden=true,/못했|못 넣|안 됨|안 되/.test(t)?10000:4000)}
 function stat(t){$('st').textContent=t;if(/못했/.test(t)&&OV){$('ov').querySelector('p').textContent=t;setTimeout(ovOff,1800)}}
 // 첫 화면 교표: 이 PC에 남은 내용이 있으면 0.3초, 없으면 일정이 들어올 때까지 (길어도 8초)
 let OV=1;const OV0=performance.now();function ovOff(){if(!OV)return;OV=0;$('ov').classList.add('out');setTimeout(()=>$('ov').remove(),400)}
@@ -580,14 +580,16 @@ function kd(){const d=rv('kd')==='d';$('dx').hidden=!d;setTimeout(fmset);$('sn')
 function year(){const m=Object.keys(MEM)[0];return m?+(String(MEM[m].title).match(/20\d{2}/)||[0])[0]:0}
 function bad(kindD,s){if(!/^\d{4}-\d{2}-\d{2}$/.test(s))return '';const Y=year(),k=(+s.slice(0,4))+'년 '+(+s.slice(5,7))+'월';
  if(!kindD)return Y&&(s<Y+'-02'||s>=(Y+1)+'-03')?k+'은 '+(+s.slice(0,4)-(s.slice(5,7)<'03'?1:0))+'학년도입니다. 이 시트는 '+Y+'학년도용이라 '+Y+'년 2월(신학기 준비)~'+(Y+1)+'년 2월 날짜만 넣을 수 있습니다.':s.slice(0,7)===Y+'-02'&&MEM[Y+'-02']&&!MEM[Y+'-02'].month?'이 시트에 \'2월 신학기 준비\' 탭이 없습니다.':'';
- return TABS.length&&!TABS.includes(s)&&!($('fe').value>s)?(+s.slice(5,7))+'월 '+(+s.slice(8))+'일은 날짜 탭이 아직 없습니다. 월중 행사로 넣거나, 시트에서 날짜 탭을 먼저 만들어 주세요.':''}
+ return TABS.length&&!TABS.includes(s)&&!($('fe').value>s)?(+s.slice(5,7))+'월 '+(+s.slice(8))+(late(s)?'일 일일계획이 시트에 아직 없습니다. 월중 행사로 넣거나, 담당자에게 '+(+s.slice(5,7))+'월 일일계획을 만들어 달라고 알려 주세요.':'일은 수업일이 아니어서 일일계획이 없습니다. 월중 행사로 넣어 주세요.'):''}
+function late(d){const w=D(d).getDay();if(!(w%6)||TABS.includes(d))return false;const Y=year(),ix=BK&&BK.idx&&BK.idx.length&&+(String(BK.title).match(/20\d{2}/)||[0])[0]===Y?BK.idx:null;return ix&&d>=ix[0]&&d<=add(ix[ix.length-1],20)?ix.includes(d):!!TABS.length&&d>TABS[TABS.length-1]}
+function lateMon(L){return[...new Set(L.map(d=>+d.slice(5,7)))].join('·')+'월'}
 function many(){return rv('kd')==='d'&&!cur&&$('fmany').checked}
 function fdates(){const Y=year()||+TODAY.slice(0,4),out=[],seen=new Set();$('fds').value.split(/\n/).forEach(l=>{const t=l.trim();if(!t)return;const x=/(^|[\s\t,])(X|x|×|✕)(?=$|[\s\t,])/.test(t.replace(/\(\D\)/g,''));
  const re=/(20\d\d)\s*[.\-\/년]\s*(\d{1,2})\s*[.\-\/월]\s*(\d{1,2})|(\d{1,2})\s*[.\/월]\s*(\d{1,2})(?!\d)/g;let m;
  while((m=re.exec(t))){const mo=+(m[2]||m[4]),da=+(m[3]||m[5]),y=m[1]?+m[1]:(mo>=3?Y:Y+1);if(mo<1||mo>12||da<1||da>31)continue;const d=y+'-'+p(mo)+'-'+p(da);if(seen.has(d))continue;seen.add(d);out.push({d,x})}});
- return out.sort((a,b)=>a.d<b.d?-1:1).map(o=>{const w=D(o.d).getDay();return{...o,why:o.x?'X 표시':!(w%6)?'주말':!TABS.includes(o.d)?'날짜 탭 없음(휴일 등)':DAYS[o.d]&&!DAYS[o.d].std?'일일계획 양식이 다른 날(교육실습 일지 등)':''}})}
+ return out.sort((a,b)=>a.d<b.d?-1:1).map(o=>{const w=D(o.d).getDay();return{...o,why:o.x?'X 표시':!(w%6)?'주말':!TABS.includes(o.d)?(late(o.d)?'아직':'쉬는 날'):DAYS[o.d]&&!DAYS[o.d].std?'일일계획 양식이 다른 날(교육실습 일지 등)':''}})}
 function fmd(d){const w=D(d),hy=+d.slice(0,4)-(d.slice(5,7)<'03'?1:0);return (year()&&hy!==year()?d.slice(0,4)+'. ':'')+(w.getMonth()+1)+'.'+w.getDate()+'.('+W[w.getDay()]+')'}
-function fprev(){const L=fdates(),ok=L.filter(o=>!o.why),no=L.filter(o=>o.why);$('fdp').innerHTML=L.length?`<b>넣을 날 ${ok.length}일</b>${ok.length?': '+ok.map(o=>fmd(o.d)).join(', '):''}${no.length?'<br><span style="color:#9a5b00">뺀 날 '+no.length+'일: '+no.map(o=>fmd(o.d)+' '+o.why).join(', ')+'</span>':''}`:'날짜를 붙여 넣거나 위에서 \'매주 ○요일\'로 채워 주세요.';return ok.map(o=>o.d)}
+function fprev(){const L=fdates(),ok=L.filter(o=>!o.why),la=L.filter(o=>o.why==='아직'),no=L.filter(o=>o.why&&o.why!=='아직');$('fdp').innerHTML=L.length?`<b>넣을 날 ${ok.length}일</b>${ok.length?': '+ok.map(o=>fmd(o.d)).join(', '):''}${no.length?'<br><span style="color:#9a5b00">뺀 날 '+no.length+'일: '+no.map(o=>fmd(o.d)+' '+o.why).join(', ')+'</span>':''}${la.length?'<br><b style="color:#b3261e">아직 못 넣는 날 '+la.length+'일: '+la.map(o=>fmd(o.d)).join(', ')+'<br>'+lateMon(la.map(o=>o.d))+' 일일계획이 시트에 아직 없습니다. 담당자에게 만들어 달라고 알린 뒤 다시 넣어 주세요.</b>':''}`:'날짜를 붙여 넣거나 위에서 \'매주 ○요일\'로 채워 주세요.';return ok.map(o=>o.d)}
 function fmset(){const on=many();$('fmw').hidden=!!cur||rv('kd')!=='d';$('fmx').hidden=!on;$('fdt').hidden=on;if(on){fprev();if(!QALL)qall().then(()=>{if(many()){fprev();if(!$('er').dataset.keep)chk()}})}if(!$('er').dataset.keep)chk()}
 $('fmany').onchange=()=>{if($('fmany').checked){const d=$('fs').value||sel;$('fw1').value=$('fw1').value||d;$('fwd').value=String(Math.min(5,Math.max(1,D(d).getDay())))}fmset()};
 $('fds').oninput=()=>{fprev();chk()};
@@ -660,6 +662,7 @@ function vdraw(f){if(!f&&!$('ddlg').open)return;if(!seen(VD))VD=sel;const d=D(VD
  if(h!==VH){VH=h;$('dbd2').innerHTML=h}}
 // ── 업데이트 기록 ── 선생님들이 쓰는 기능만 쉬운 말로 적음. 새 버전을 올릴 때 맨 위에 한 줄 추가 (맨 위 번호가 화면의 버전 글씨가 됨)
 const CHANGES=[
+['v67','2026.12.26.',['여러 날 넣기에서 쉬는 날과 아직 넣을 수 없는 날을 나누어 알려 줌']],
 ['v66','2026.12.25.',['최근 바뀐 일정에 [협조]처럼 말머리로 시작하는 제목이 제대로 나옴']],
 ['v65','2026.12.25.',['시트에서 날짜 탭 이름을 바꾸거나 지워도 그달 일정이 바로 뜸','4-1, 6-3반 같은 반 번호가 줄 가운데서 갈라지지 않음','예전 아이폰·아이패드에서도 화면이 뜸','25:99처럼 없는 시간이나 끝이 시작보다 빠른 시간은 저장 전에 알려 줌']],
 ['v64','2026.12.25.',['비워 둔 고정 수업 자리에 다른 반이 예약했으면 되돌리기를 막고 알려 줌','특별실 예약이 몰려도 덜 막힘']],
@@ -791,7 +794,7 @@ $('sv').onclick=()=>{const t=$('ft').value.replace(/\s*\n\s*/g,' ').trim(),s=$('
  if(h&&(!/^([01]\d|2[0-3]):[0-5]\d(~(([01]\d|2[0-3]):[0-5]\d)?)?$/.test(h)||(h.length>6&&h.slice(6)<=h.slice(0,5)))){$('er').textContent=/^([01]\d|2[0-3]):[0-5]\d~([01]\d|2[0-3]):[0-5]\d$/.test(h)?'끝나는 시간이 시작 시간보다 빠릅니다.':'시간은 15:00 또는 15:00~16:30처럼 적어 주세요. 종일이면 비워 두세요.';$('fh').focus();return}
  if(chk())return;
  if(!$('fn').value.trim()){$('er').textContent='입력하는 사람 이름을 적어 주세요. (입력기록에 남음, 한 번 적으면 기억함)';$('fn').focus();return}
- if(many()){const days=fprev();if(!days.length){$('er').textContent='넣을 수 있는 날짜가 없습니다.';return}if(days.length>120){$('er').textContent='한 번에 120일까지 넣을 수 있습니다. 나누어 넣어 주세요.';return}if(!seen(days[0]))ym=days[0].slice(0,7);sel=days[0];send({...base('add'),t,s:days[0],e:days[0],h,w:rv('wh'),b:$('fb').value,days},days.length+'일에 넣었습니다.');return}
+ if(many()){const days=fprev();if(!days.length){$('er').textContent='넣을 수 있는 날짜가 없습니다.';return}if(days.length>120){$('er').textContent='한 번에 120일까지 넣을 수 있습니다. 나누어 넣어 주세요.';return}if(!seen(days[0]))ym=days[0].slice(0,7);sel=days[0];send({...base('add'),t,s:days[0],e:days[0],h,w:rv('wh'),b:$('fb').value,days},(la=>days.length+'일에 넣었습니다.'+(la.length?' '+lateMon(la.map(o=>o.d))+' '+la.length+'일은 아직 못 넣었습니다.':''))(fdates().filter(o=>o.why==='아직')));return}
  if(rv('kd')==='d'&&e&&e>add(s,119)){$('er').textContent='한 번에 120일까지 넣을 수 있습니다. 나누어 넣어 주세요.';return}
  if(!seen(s))ym=s.slice(0,7);sel=s;send({...base(cur?'edit':'add'),t,s,e:e||s,h,w:rv('wh'),b:$('fb').value},'시트에 저장했습니다.')};
 $('fe').oninput=()=>{$('fe').setCustomValidity('');chk()};
